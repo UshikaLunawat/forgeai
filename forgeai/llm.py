@@ -154,6 +154,8 @@ class GroqBackend:
         }
         if effort and "gpt-oss" in model:
             body["reasoning_effort"] = effort  # low | medium | high
+        if "qwen" in model:
+            body["reasoning_format"] = "hidden"  # keep <think> text out of the JSON reply
         data = json.dumps(body).encode("utf-8")
         delay = 5.0
         for attempt in range(8):

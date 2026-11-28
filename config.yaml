@@ -8,7 +8,7 @@
 models:
   groq:
     worker: openai/gpt-oss-120b
-    judge: llama-3.3-70b-versatile
+    judge: qwen/qwen3.8-27b       # different family from the worker (self-preference defence)
     worker_effort: low
     judge_effort: null
   anthropic-sdk:
