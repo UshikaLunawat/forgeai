@@ -53,7 +53,7 @@ class Agent:
         tool_calls: list[dict] = []
         final, raw, errors = None, "", []
         for step in range(MAX_TOOL_STEPS + 2):
-            raw = self.llm.complete(system, messages, stage=stage, role="agent", max_tokens=1500, enforce_budget=enforce_budget)
+            raw = self.llm.complete(system, messages, stage=stage, role="agent", max_tokens=2500, enforce_budget=enforce_budget)
             try:
                 data = extract_json(raw)
             except ValueError:
@@ -79,22 +79,37 @@ class Agent:
         if not isinstance(final, dict):
             return self._result(question, hits, tool_calls, raw, answer=raw.strip(), citations=[], refused=False, reason="", errors=errors or ["no final answer"])
         errors += validate(final, self.defn["output_contract"])
-        cites = [str(c).strip("[] ") for c in final.get("citations", []) if isinstance(final.get("citations"), list)]
-        bad = [c for c in cites if c not in valid_ids]
+        raw_cites = [str(c).strip("[] ") for c in final.get("citations", []) if isinstance(final.get("citations"), list)]
+        # A citation to the right document with a wrong chunk number ("leave.pdf#2.3") is a
+        # formatting slip, not a fabricated source: map it to that document's retrieved chunk and
+        # record it. Only sources outside the retrieved/tool set count as invalid.
+        retrieved_by_doc: dict[str, str] = {}
+        for c, _ in hits:
+            retrieved_by_doc.setdefault(c.doc_id, c.id)
+        cites, normalized, bad = [], [], []
+        for c in raw_cites:
+            if c in valid_ids:
+                cites.append(c)
+            elif c.split("#")[0] in retrieved_by_doc:
+                cites.append(retrieved_by_doc[c.split("#")[0]])
+                normalized.append(c)
+            else:
+                bad.append(c)
         if bad:
             errors.append(f"cited unknown sources: {bad}")
         refused = bool(final.get("refused", False))
-        good_cites = [c for c in cites if c in valid_ids]
+        good_cites = list(dict.fromkeys(cites))
         if not refused and not good_cites:
             errors.append("non-refused answer without a valid citation")
-        return self._result(question, hits, tool_calls, raw, answer=str(final.get("answer", "")), citations=good_cites, refused=refused, reason=str(final.get("refusal_reason", "")), errors=errors, invalid_citations=bad)
+        return self._result(question, hits, tool_calls, raw, answer=str(final.get("answer", "")), citations=good_cites, refused=refused, reason=str(final.get("refusal_reason", "")), errors=errors, invalid_citations=bad, normalized_citations=normalized)
 
-    def _result(self, question, hits, tool_calls, raw, *, answer, citations, refused, reason, errors, invalid_citations=None) -> dict:
+    def _result(self, question, hits, tool_calls, raw, *, answer, citations, refused, reason, errors, invalid_citations=None, normalized_citations=None) -> dict:
         return {
             "question": question,
             "answer": answer,
             "citations": citations,
             "invalid_citations": invalid_citations or [],
+            "normalized_citations": normalized_citations or [],
             "refused": refused,
             "refusal_reason": reason,
             "contract_valid": not errors,

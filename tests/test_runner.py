@@ -53,3 +53,9 @@ def test_unattached_tool_is_refused_by_runtime():
     llm = LLM(load_config(), backend=FakeBackend(handler))
     res = Agent(_defn(), DOCS, llm).ask("weather?")
     assert "not attached" in res["tool_calls"][0]["result"]["error"]
+
+
+def test_wrong_chunk_number_on_right_document_is_normalized_not_fabricated():
+    llm = LLM(load_config(), backend=FakeBackend(lambda s, u, m: json.dumps({"answer": "24 days", "citations": ["leave.md#2.3"], "refused": False})))
+    res = Agent(_defn(), DOCS, llm).ask("how much annual leave?")
+    assert res["contract_valid"] and res["citations"] == ["leave.md#0"] and res["normalized_citations"] == ["leave.md#2.3"]

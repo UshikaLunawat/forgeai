@@ -241,8 +241,8 @@ class GroqBackend:
         choice = payload["choices"][0]
         text = choice["message"].get("content") or ""
         usage = payload.get("usage") or {}
-        if choice.get("finish_reason") == "length" and not text.strip() and max_tokens < 6000:
-            # reasoning used up the allowance before any answer - retry once with more room
+        if choice.get("finish_reason") == "length" and max_tokens < 6000:
+            # cut off (often by reasoning eating the allowance) - retry once with more room
             return self.complete(system, messages, model, min(6000, max_tokens * 2), effort)
         return Completion(text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)))
 
