@@ -141,20 +141,42 @@ class AnthropicBackend:
         return Completion(text, resp.usage.input_tokens, resp.usage.output_tokens)
 
 
-class GroqBackend:
-    """Groq's OpenAI-compatible chat completions endpoint (open models, e.g. openai/gpt-oss-120b).
+class ProviderUnavailable(DailyLimitExceeded):
+    """The provider for this model has no credential configured - skip it like an exhausted model."""
 
-    Plain HTTP (urllib) so there is no extra dependency. Handles 429/5xx with Retry-After backoff,
-    which matters on the free tier's tokens-per-minute limits.
+
+PROVIDERS = {
+    # name: (chat completions URL, API key env var)
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
+    "cerebras": ("https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY"),
+}
+
+
+def split_model(model: str) -> tuple[str, str]:
+    """'cerebras:gpt-oss-120b' -> ('cerebras', 'gpt-oss-120b'); no prefix means Groq."""
+    if ":" in model and model.split(":", 1)[0] in PROVIDERS:
+        p, m = model.split(":", 1)
+        return p, m
+    return "groq", model
+
+
+class GroqBackend:
+    """OpenAI-compatible chat completions for open models, routed per model to Groq or Cerebras.
+
+    Model ids carry an optional provider prefix ("cerebras:gpt-oss-120b"); bare ids go to Groq.
+    Plain HTTP (urllib) so there is no extra dependency. Handles 429/5xx with backoff, tracks the
+    per-minute token bucket from response headers, and reports daily-quota exhaustion so the LLM
+    layer can fall back to the next model/provider in the role's pool.
     """
 
-    name = "groq"
-    URL = "https://api.groq.com/openai/v1/chat/completions"
+    name = "groq"  # config key for the open-model roles
+    URL = PROVIDERS["groq"][0]
 
     def __init__(self) -> None:
-        self.key = os.environ.get("GROQ_API_KEY", "")
-        if not self.key:
-            raise LLMError("GROQ_API_KEY is not set")
+        self.keys = {p: os.environ.get(env, "") for p, (_, env) in PROVIDERS.items()}
+        if not any(self.keys.values()):
+            raise LLMError("no open-model provider key set (GROQ_API_KEY or CEREBRAS_API_KEY)")
+        self.key = self.keys.get("groq", "")
 
     # Per-model view of the server's token bucket, updated from x-ratelimit-* response headers.
     _limits: dict[str, dict] = {}
@@ -195,6 +217,17 @@ class GroqBackend:
         import urllib.error
         import urllib.request
 
+        full_model = model
+        provider, model = split_model(model)
+        key = self.keys.get(provider, "")
+        if not key:
+            err = ProviderUnavailable(f"{provider} has no API key configured ({PROVIDERS[provider][1]})")
+            err.retry_after = 10**9
+            err.model = full_model
+            raise err
+        url = PROVIDERS[provider][0]
+        pname = provider.capitalize()
+
         body: dict[str, Any] = {
             "model": model,
             "messages": [{"role": "system", "content": system}] + messages,
@@ -202,11 +235,12 @@ class GroqBackend:
         }
         if effort and "gpt-oss" in model:
             body["reasoning_effort"] = effort  # low | medium | high
-        if "qwen" in model:
+        if "qwen" in model and provider == "groq":
             body["reasoning_format"] = "hidden"  # keep <think> text out of the JSON reply
             if effort:
                 body["reasoning_effort"] = effort  # qwen3: "none" | "default"
         data = json.dumps(body).encode("utf-8")
+        model = full_model  # rate-limit bookkeeping is per provider+model
         # Groq counts prompt + max_completion_tokens against the per-minute budget.
         need = len(data) // 3 + max_tokens
         delay = 5.0
@@ -215,11 +249,11 @@ class GroqBackend:
         for attempt in range(attempts):
             self._wait_for_capacity(model, need)
             req = urllib.request.Request(
-                self.URL,
+                url,
                 data=data,
                 headers={
                     "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.key}",
+                    "Authorization": f"Bearer {key}",
                     "User-Agent": "forgeai/0.1",
                 },
             )
@@ -231,9 +265,9 @@ class GroqBackend:
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "ignore")[:500]
                 self._update_limits(model, e.headers)
-                if e.code == 429 and re.search(r"per day|\(TPD\)|\(RPD\)", detail):
+                if e.code == 402 or (e.code == 429 and re.search(r"per day|\(TPD\)|\(RPD\)|daily|quota|credit", detail, re.I)):
                     m = re.search(r"try again in ([\dhms.]+)", detail)
-                    err = DailyLimitExceeded(f"Groq daily limit reached for {model}: {detail[:300]}")
+                    err = DailyLimitExceeded(f"{pname} quota exhausted for {model}: {detail[:300]}")
                     err.retry_after = self._parse_duration(m.group(1)) if m else 3600.0
                     err.model = model
                     raise err from e
@@ -244,13 +278,13 @@ class GroqBackend:
                     time.sleep(min(wait + 0.5, 120))
                     delay = min(delay * 2, 60)
                     continue
-                raise LLMError(f"Groq HTTP {e.code}: {detail}") from e
+                raise LLMError(f"{pname} HTTP {e.code}: {detail}") from e
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 if attempt < 7:
                     time.sleep(delay)
                     delay = min(delay * 2, 60)
                     continue
-                raise LLMError(f"Groq connection error: {e}") from e
+                raise LLMError(f"{pname} connection error: {e}") from e
         choice = payload["choices"][0]
         text = choice["message"].get("content") or ""
         usage = payload.get("usage") or {}
@@ -310,8 +344,9 @@ class FakeBackend:
 
 def detect_backend() -> tuple[str, str]:
     """Return (backend_name, explanation) without revealing any secret."""
-    if os.environ.get("GROQ_API_KEY"):
-        return "groq", "GROQ_API_KEY found; using Groq-hosted open models"
+    have = [p for p, (_, env) in PROVIDERS.items() if os.environ.get(env)]
+    if have:
+        return "groq", f"open-model providers configured: {', '.join(have)}"
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         key = os.environ.get("ANTHROPIC_API_KEY") or ""
         if key.startswith("sk-ant-oat"):
