@@ -181,3 +181,26 @@ def normalize(text: str) -> str:
 def contains_verbatim(haystack: str, needle: str) -> bool:
     n = normalize(needle).strip(" .,:;")
     return bool(n) and n in normalize(haystack)
+
+
+def contains_near_verbatim(haystack: str, needle: str, threshold: float = 0.88) -> bool:
+    """Verbatim, or a window of the haystack whose token sequence matches the quote >= threshold.
+    Tolerates PDF extraction artefacts (dropped symbols, re-wrapped tables, a changed word) while
+    still rejecting invented quotes."""
+    if contains_verbatim(haystack, needle):
+        return True
+    import difflib
+
+    q = normalize(needle).split()
+    h = normalize(haystack).split()
+    if len(q) < 4 or len(h) < len(q):
+        return False
+    first = set(q[:3]) | set(q[-3:])
+    n = len(q)
+    for i in range(0, len(h) - n + 1):
+        window = h[i : i + n + 2]
+        if not first & set(window):
+            continue
+        if difflib.SequenceMatcher(None, q, window, autojunk=False).ratio() >= threshold:
+            return True
+    return False

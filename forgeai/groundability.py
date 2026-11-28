@@ -12,7 +12,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 
 from forgeai.config import load_prompt
-from forgeai.docs import Chunk, contains_verbatim
+from forgeai.docs import Chunk, contains_near_verbatim
 from forgeai.llm import LLM
 from forgeai.retrieval import BM25Index
 
@@ -46,8 +46,10 @@ def check_topic(llm: LLM, index: BM25Index, topic: dict, k: int = 6) -> dict:
         ch = by_id.get(str(ev.get("chunk_id", "")).strip("[] "))
         quote = str(ev.get("quote", ""))
         # Accept the quote if it is verbatim in the named chunk, or in any retrieved chunk (id typo).
-        if (ch and contains_verbatim(ch.text, quote)) or any(contains_verbatim(c.text, quote) for c in by_id.values()):
+        if (ch and contains_near_verbatim(ch.text, quote)) or any(contains_near_verbatim(c.text, quote) for c in by_id.values()):
             verified.append({"chunk_id": ev.get("chunk_id"), "quote": quote})
+        else:
+            unverified.append(quote)
     verdict = out["verdict"]
     note = ""
     if verdict == "supported" and not verified:

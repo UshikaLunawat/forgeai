@@ -61,3 +61,11 @@ def test_verbatim_check_is_whitespace_and_quote_tolerant():
 
 def test_tokenize_drops_stopwords_and_stems():
     assert tokenize("The filters are being replaced") == ["filter", "replac"]
+
+
+def test_near_verbatim_tolerates_extraction_noise_but_not_inventions():
+    from forgeai.docs import contains_near_verbatim
+
+    text = "2.3 Claims | All expenses must be submitted within 30 calendar days of the travel completion date."
+    assert contains_near_verbatim(text, "All expenses must be submitted within 30 calendar days of travel completion date")
+    assert not contains_near_verbatim(text, "Employees get 40 days of paid sabbatical every single year")
