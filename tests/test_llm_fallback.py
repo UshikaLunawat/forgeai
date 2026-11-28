@@ -37,3 +37,26 @@ def test_judge_fallback_uses_valid_effort():
     pool = llm.models_for("judge")
     assert [m for m, _ in pool] == ["cerebras:qwen-3.8-27b", "qwen/qwen3.8-27b"]
     assert all("qwen" in m for m, _ in pool)  # judge never falls back to the agent's model family
+
+
+class AllCappedBackend(DailyCappedBackend):
+    def complete(self, system, messages, model, max_tokens, effort):
+        self.calls.append((model, effort))
+        e = DailyLimitExceeded("TPD")
+        e.retry_after = 60  # would normally be waited out (< daily_limit_max_wait)
+        raise e
+
+
+def test_chat_fails_fast_instead_of_waiting_for_quota():
+    import time
+
+    from forgeai.llm import LLMError
+
+    llm = LLM(load_config(overrides={"cache": False}), backend=AllCappedBackend())
+    t0 = time.time()
+    try:
+        llm.complete("s", "p", stage="chat", role="agent")
+        raise AssertionError("expected LLMError")
+    except LLMError as e:
+        assert "quota" in str(e)
+    assert time.time() - t0 < 5

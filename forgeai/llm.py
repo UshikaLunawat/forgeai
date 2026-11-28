@@ -563,7 +563,8 @@ class LLM:
                         return hit["text"]
                     except (OSError, ValueError, KeyError):
                         pass
-        max_wait = float(self.cfg.get("daily_limit_max_wait", 900))
+        # Interactive chat never parks a user for minutes: fall through the pool, then fail fast.
+        max_wait = 0.0 if stage.startswith("chat") else float(self.cfg.get("daily_limit_max_wait", 900))
         while True:
             last_err = None
             for model, effort in pool:
@@ -589,7 +590,7 @@ class LLM:
             if soonest <= max_wait:
                 time.sleep(max(1.0, soonest) + 1)
                 continue
-            raise last_err or DailyLimitExceeded(f"all models for role '{role}' are at their daily limit")
+            raise LLMError("All models for this agent have used their free daily quota - please try again later.") if stage.startswith("chat") else (last_err or DailyLimitExceeded(f"all models for role '{role}' are at their daily limit"))
 
     def complete_json(
         self,
