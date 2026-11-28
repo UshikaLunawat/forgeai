@@ -1,5 +1,8 @@
 # ForgeAI - the agent that builds agents
 
+**Live demo:** https://forgeai-production-64e05d04.up.railway.app - browse both demo runs, chat with the
+generated agents, and (with the reviewer access code) build a new agent from your own brief and documents.
+
 Give ForgeAI a one-paragraph brief and a folder of documents. Unattended, it:
 
 1. **interviews** the requester (max 5 questions) and writes a structured requirements document,
@@ -55,6 +58,10 @@ python -m forgeai regress --old-run runs\hr --docs path\to\new_docs --out runs\h
 # web UI (factory + chat + reports)
 streamlit run app.py
 ```
+
+**Hosting:** the live demo runs on Railway (`railway.json`: Streamlit on `$PORT`, health check
+`/_stcore/health`). Environment variables: `GROQ_API_KEY`, and `FORGEAI_ACCESS_CODE` to lock the Build page.
+The same app also deploys unchanged to Streamlit Community Cloud (secrets with the same names).
 
 Other backends: `ANTHROPIC_API_KEY` (Claude via the official SDK) or `CLAUDE_CODE_OAUTH_TOKEN`
 (Claude Code CLI) are auto-detected; models per backend live in `config.yaml`.
