@@ -11,3 +11,4 @@ venv/
 scratch/
 .forgeai_cache/
 scratch_*.log
+.claude/
