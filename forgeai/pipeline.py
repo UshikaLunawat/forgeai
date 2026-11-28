@@ -51,6 +51,14 @@ def tournament(llm: LLM, req: dict, docs, tools: dict, cases: list[dict], run_di
     return defs[best["label"]], {"sample_size": len(sample), "sample_case_ids": [c["id"] for c in sample], "candidates": rows, "winner": best["label"], "candidate_prompts": cands}
 
 
+def draft_questions(brief: str, docs_dir: str | Path, llm: LLM) -> list[dict]:
+    """UI helper: inventory the documents and return the <=5 clarifying questions with defaults.
+    Identical prompts are reused by build() afterwards (disk cache), so nothing is paid twice."""
+    docs, skipped = load_folder(docs_dir)
+    inv = intake.build_inventory(llm, docs, skipped)
+    return intake.interview(llm, brief, inv, ask=None)
+
+
 def build(
     brief: str,
     docs_dir: str | Path,
@@ -62,7 +70,11 @@ def build(
     preset_answers: list[str] | None = None,
     checkpoint_input: Callable | None = None,
     log: Callable[[str], None] = print,
+    stop_after_requirements: bool = False,
+    approved_requirements: dict | None = None,
 ) -> dict:
+    """Run the factory. For a UI human checkpoint: call once with stop_after_requirements=True,
+    let the requester edit/approve, then call again with approved_requirements=<edited dict>."""
     run = Path(out_dir)
     run.mkdir(parents=True, exist_ok=True)
     (run / "brief.txt").write_text(brief.strip() + "\n", encoding="utf-8")
@@ -75,23 +87,34 @@ def build(
         generator.copy_knowledge(docs, run)
         log(f"  {len(docs)} documents ({', '.join(d.id for d in docs)}); skipped: {skipped or 'none'}")
 
-        status["stage"] = "intake"
-        log("[2/9] Intake: inventorying documents and interviewing the requester")
-        inv = intake.build_inventory(llm, docs, skipped)
-        write_json(run / "inventory.json", inv)
-        qa = intake.interview(llm, brief, inv, ask=None if unattended else ask, preset_answers=preset_answers)
-        req = intake.write_requirements(llm, brief, qa, inv)
-
-        status["stage"] = "groundability"
-        log("[3/9] Groundability guard")
-        req = groundability.apply_guard(llm, req, chunk_corpus(docs, 180, 30))
-        log(f"  {req['groundability']['summary']}")
-        write_json(run / "requirements.json", req)
-        (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
-        if not unattended:
-            req = intake.human_checkpoint(req, run, input_fn=checkpoint_input or input, print_fn=log)
+        if approved_requirements is not None:
+            log("[2/9] Intake: using the requirements approved by the requester")
+            inv = json.loads((run / "inventory.json").read_text(encoding="utf-8"))
+            req = approved_requirements
+            req.setdefault("approved_by", "requester (web UI)")
+            log("[3/9] Groundability guard: already applied before approval")
             write_json(run / "requirements.json", req)
             (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
+        else:
+            status["stage"] = "intake"
+            log("[2/9] Intake: inventorying documents and interviewing the requester")
+            inv = intake.build_inventory(llm, docs, skipped)
+            write_json(run / "inventory.json", inv)
+            qa = intake.interview(llm, brief, inv, ask=None if unattended else ask, preset_answers=preset_answers)
+            req = intake.write_requirements(llm, brief, qa, inv)
+
+            status["stage"] = "groundability"
+            log("[3/9] Groundability guard")
+            req = groundability.apply_guard(llm, req, chunk_corpus(docs, 180, 30))
+            log(f"  {req['groundability']['summary']}")
+            write_json(run / "requirements.json", req)
+            (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
+            if stop_after_requirements:
+                return {"run_dir": str(run), "requirements": req}
+            if not unattended:
+                req = intake.human_checkpoint(req, run, input_fn=checkpoint_input or input, print_fn=log)
+                write_json(run / "requirements.json", req)
+                (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
 
         status["stage"] = "tools"
         log("[4/9] Selecting tools")
