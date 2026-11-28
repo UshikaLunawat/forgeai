@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from forgeai.config import ROOT, load_config, load_prompt  # noqa: E402
 from forgeai.llm import LLM  # noqa: E402
 
-LATIN = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "•": "-", "€": "EUR ", "…": "...", " ": " ", "≤": "<=", "≥": ">=", "×": "x"}
+LATIN = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "•": "-", "€": "EUR ", "…": "...", " ": " ", "≤": "<=", "≥": ">=", "×": "x", "‑": "-", "‐": "-", "‒": "-", "−": "-", " ": " ", " ": " ", " ": " ", "​": "", "→": "->", "·": "-"}
 
 
 def latin(text: str) -> str:
@@ -89,9 +89,22 @@ def synth_demo(llm: LLM, name: str, spec: dict) -> None:
         print(f"  wrote {docs / c['file']} ({len(good)} rows)")
 
 
+def render_only(names: list[str]) -> None:
+    """Re-render PDFs from the saved source markdown (no LLM calls)."""
+    for n in names:
+        src = ROOT / "demos" / n / "source_markdown"
+        for md in sorted(src.glob("*.md")):
+            md_to_pdf(md.read_text(encoding="utf-8"), ROOT / "demos" / n / "docs" / (md.stem + ".pdf"))
+            print(f"  re-rendered {md.stem}.pdf")
+
+
 def main() -> None:
     spec = yaml.safe_load((ROOT / "demos" / "synthesis_spec.yaml").read_text(encoding="utf-8"))
-    names = sys.argv[1:] or list(spec)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    names = args or list(spec)
+    if "--render-only" in sys.argv:
+        render_only(names)
+        return
     cfg = load_config(overrides={"cache": False})
     llm = LLM(cfg)
     for n in names:
