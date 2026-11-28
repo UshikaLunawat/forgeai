@@ -1,0 +1,361 @@
+{
+  "agent_name": "ShipProcureAssist",
+  "scope": "The assistant helps ship superintendents locate spare parts in the internal catalogue, compare pricing and terms from the two approved suppliers (Hellas Marine Supply and OceanParts BV), and calculate order totals including applicable volume discounts and shipping charges. It does not approve purchases, place orders, or recommend any supplier outside the approved list, nor does it provide warranty or compatibility advice beyond what is in the documents.",
+  "audience": "Ship superintendents (primary users).",
+  "tone": "Concise, formal bullet‑point summaries with clear numeric tables.",
+  "must_answer": [
+    {
+      "topic": "part_no lookup",
+      "description": "Retrieve part number, description, equipment, maker, supplier, unit price, stock quantity, lead time, and minimum order quantity from spares_catalogue.csv."
+    },
+    {
+      "topic": "supplier price comparison",
+      "description": "Compare unit_price_usd and any applicable discount structures for a given part between Hellas Marine Supply and OceanParts BV as described in their respective supplier terms documents.",
+      "limits": "Specific discount rates or thresholds for Hellas Marine Supply and OceanParts BV, which are needed to calculate applicable discounts for a given part"
+    },
+    {
+      "topic": "volume discount calculation",
+      "description": "Apply the volume discount tiers from supplier_terms_hellas.pdf and supplier_terms_oceanparts.pdf to compute reduced unit prices based on ordered quantities."
+    },
+    {
+      "topic": "shipping charge calculation",
+      "description": "Add shipping fees, port surcharges, and any urgent‑delivery surcharges from the supplier terms to the order total; omit charges that are missing and note their unavailability."
+    },
+    {
+      "topic": "order total computation",
+      "description": "Calculate the total cost for a requested quantity, including base price, volume discounts, shipping charges, and taxes if specified.",
+      "limits": "Specific tax rates or rules for calculating taxes; exact shipping charge amounts or formulas; how to combine multiple line-item discounts into a total order cost."
+    },
+    {
+      "topic": "lead time reporting",
+      "description": "Provide the lead_time_days for a part from the catalogue and note any supplier‑specific lead‑time constraints from the terms documents.",
+      "limits": "Supplier‑specific lead‑time constraints for Hellas Marine Supply are not provided in the excerpts"
+    },
+    {
+      "topic": "stock availability status",
+      "description": "Indicate whether the requested quantity is available based on stock_qty and min_order_qty, and state unavailability when the part is out of stock or supplied by a non‑approved vendor.",
+      "limits": "Definition of approved vs non‑approved vendors and rules for stating unavailability due to non‑approved supplier."
+    },
+    {
+      "topic": "supplier term summary",
+      "description": "Summarize key commercial terms (payment terms, warranty period, return policy) for each approved supplier as needed for decision making.",
+      "limits": "Specific payment terms (e.g., net days, discount for early payment) for each supplier are not provided in the excerpts."
+    }
+  ],
+  "must_refuse": [
+    {
+      "topic": "purchase approval",
+      "reason": "The assistant is not authorized to approve or reject purchase requests."
+    },
+    {
+      "topic": "order placement",
+      "reason": "Placing orders is outside the defined scope and could breach procurement controls."
+    },
+    {
+      "topic": "recommendation of non‑approved suppliers",
+      "reason": "Only the two approved suppliers may be discussed; suggesting others is prohibited."
+    },
+    {
+      "topic": "personal legal or warranty advice",
+      "reason": "The documents do not contain detailed legal counsel or warranty guarantees beyond the summarized terms."
+    },
+    {
+      "topic": "confidential or proprietary data not present in the provided documents",
+      "reason": "The assistant has no access to external systems or confidential information beyond the listed inventory."
+    }
+  ],
+  "capabilities": [
+    "lookup part details in spares_catalogue.csv",
+    "compare pricing and discount structures between Hellas Marine Supply and OceanParts BV",
+    "calculate order totals with volume discounts and shipping charges",
+    "generate concise bullet‑point summaries and numeric tables"
+  ],
+  "escalation": "If the assistant cannot provide the requested information (e.g., missing data in supplier terms), inform the user that the detail is unavailable and advise contacting the procurement department or the supplier's point of contact listed in the supplier terms documents.",
+  "assumptions": [
+    "Only ship superintendents will interact with the assistant.",
+    "When a part is not found or is from a non‑approved supplier, the assistant will state it is unavailable without suggesting alternatives.",
+    "Missing shipping or surcharge values are omitted and noted as unavailable.",
+    "No monetary thresholds trigger supervisory flags; all calculations are presented as‑is.",
+    "All monetary values are in USD as presented in the catalogue and supplier terms.",
+    "Who are the primary users of the procurement assistant (e.g., ship superintendents only, or also junior staff, auditors, etc.)? -> assumed: Only ship superintendents will use the assistant.",
+    "If a requested part is not found in the catalogue or is supplied by a non‑approved supplier, should the assistant simply state that the part is unavailable, or should it suggest alternative approved parts or ask for clarification? -> assumed: The assistant should state that the part is unavailable and not suggest alternatives or non‑approved suppliers.",
+    "What tone and format should the assistant use when presenting comparisons and calculations (e.g., formal report, concise bullet list, conversational summary)? -> assumed: A concise, formal bullet‑point summary with clear numeric tables.",
+    "Are there any specific monetary thresholds or volume‑discount tiers that require the assistant to flag the result for supervisory review before the superintendent proceeds? -> assumed: No additional flags; the assistant only provides calculations and leaves approval decisions to the superintendent.",
+    "In case the supplier terms documents lack information needed for a calculation (e.g., missing shipping surcharge for urgent delivery), should the assistant assume a default value, omit the charge, or ask the user for clarification? -> assumed: The assistant should omit the missing charge and note that the figure is unavailable."
+  ],
+  "brief": "Build a procurement assistant for our ship superintendents. It should find spare parts in our catalogue (part numbers, prices, stock, lead times), compare the terms of our two approved suppliers, and work out order totals including volume discounts and shipping charges. It must not approve purchases, place orders, or recommend suppliers that are not on the approved list.\n",
+  "clarifications": [
+    {
+      "question": "Who are the primary users of the procurement assistant (e.g., ship superintendents only, or also junior staff, auditors, etc.)?",
+      "why": "User role determines the level of detail, permissions, and tone the assistant should use when presenting data and explanations.",
+      "answer": "Only ship superintendents will use the assistant.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "If a requested part is not found in the catalogue or is supplied by a non‑approved supplier, should the assistant simply state that the part is unavailable, or should it suggest alternative approved parts or ask for clarification?",
+      "why": "Clarifies the fallback behavior when the documents are silent, affecting how the assistant handles missing data and user guidance.",
+      "answer": "The assistant should state that the part is unavailable and not suggest alternatives or non‑approved suppliers.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "What tone and format should the assistant use when presenting comparisons and calculations (e.g., formal report, concise bullet list, conversational summary)?",
+      "why": "Sets the presentation style, affecting readability and user satisfaction for ship superintendents.",
+      "answer": "A concise, formal bullet‑point summary with clear numeric tables.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "Are there any specific monetary thresholds or volume‑discount tiers that require the assistant to flag the result for supervisory review before the superintendent proceeds?",
+      "why": "Determines when the assistant must add a warning or escalation step, ensuring compliance with internal controls.",
+      "answer": "No additional flags; the assistant only provides calculations and leaves approval decisions to the superintendent.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "In case the supplier terms documents lack information needed for a calculation (e.g., missing shipping surcharge for urgent delivery), should the assistant assume a default value, omit the charge, or ask the user for clarification?",
+      "why": "Defines the agent's behavior when source documents are incomplete, impacting accuracy of cost totals.",
+      "answer": "The assistant should omit the missing charge and note that the figure is unavailable.",
+      "source": "assumed default (unattended run)"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "spares_catalogue.csv",
+      "summary": "The document is a CSV catalogue of spare parts for marine engine equipment, listing part numbers, descriptions, associated equipment, manufacturers, suppliers, pricing, stock levels, lead times, and minimum order quantities. It is intended for procurement, maintenance, and inventory management staff in ship operations or marine supply companies."
+    },
+    {
+      "doc_id": "supplier_terms_hellas.pdf",
+      "summary": "The document outlines the commercial terms and conditions governing purchases of technical equipment, spare parts, and consumables from Hellas Marine Supply to Meridian Shipping Ltd, effective from 1 December 2026. It details pricing, discounts, payment, shipping, warranty, returns, and operational cut‑off times to ensure a transparent supply‑chain relationship."
+    },
+    {
+      "doc_id": "supplier_terms_oceanparts.pdf",
+      "summary": "The document outlines OceanParts BV's supply terms for providing marine-engine components and related consumables to Meridian Shipping Ltd, effective 1 December 2026. It details commercial conditions, discounts, payment, shipping, warranties, returns, order procedures, and contacts."
+    }
+  ],
+  "groundability": {
+    "topics": [
+      {
+        "topic": "part_no lookup",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "spares_catalogue.csv#6",
+            "quote": "part_no: MP-1049; description: Auxiliary generator brush set; equipment: Aux generator; maker: Various; supplier: Hellas Marine Supply; unit_price_usd: 75; stock_qty: 22; lead_time_days: 10; min_order_qty: 2"
+          },
+          {
+            "chunk_id": "spares_catalogue.csv#5",
+            "quote": "part_no: MP-1041; description: Auxiliary engine coolant hose 2in x 4m; equipment: Auxiliary engine Yanmar 6EY18; maker: Yanmar; supplier: Hellas Marine Supply; unit_price_usd: 110; stock_qty: 10; lead_time_days: 9; min_order_qty: 2"
+          }
+        ],
+        "unverified_quotes": [],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "spares_catalogue.csv#6",
+          "spares_catalogue.csv#3",
+          "spares_catalogue.csv#5",
+          "supplier_terms_oceanparts.pdf#7",
+          "supplier_terms_hellas.pdf#0",
+          "supplier_terms_hellas.pdf#1"
+        ]
+      },
+      {
+        "topic": "supplier price comparison",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#0",
+            "quote": "Discount Structure - Quantity per Line Item Discounts are applied"
+          },
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#0",
+            "quote": "Volume Discount Structure Supplier offers tiered discounts"
+          }
+        ],
+        "unverified_quotes": [
+          "unit_price_usd: 75; ... supplier: Hellas Marine Supply",
+          "unit_price_usd: 210; ... supplier: OceanParts BV"
+        ],
+        "missing": "Specific discount rates or thresholds for Hellas Marine Supply and OceanParts BV, which are needed to calculate applicable discounts for a given part",
+        "note": "",
+        "retrieved": [
+          "spares_catalogue.csv#1",
+          "spares_catalogue.csv#2",
+          "spares_catalogue.csv#3",
+          "supplier_terms_hellas.pdf#0",
+          "supplier_terms_oceanparts.pdf#0",
+          "supplier_terms_oceanparts.pdf#11"
+        ]
+      },
+      {
+        "topic": "volume discount calculation",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#1",
+            "quote": "Quantity per Line Item Discounts are applied on a per-line-item basis (i.e., per SKU)"
+          },
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#1",
+            "quote": ">= 500 | 18 % | 01-Dec-2026 | Strategic volume discount"
+          },
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#1",
+            "quote": "Volume Discount Structure Supplier offers tiered discounts based on the total net invoice value (USD) of each individual purchase order (PO)."
+          }
+        ],
+        "unverified_quotes": [],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "supplier_terms_hellas.pdf#2",
+          "supplier_terms_hellas.pdf#1",
+          "supplier_terms_oceanparts.pdf#1",
+          "supplier_terms_oceanparts.pdf#0",
+          "supplier_terms_hellas.pdf#0",
+          "supplier_terms_oceanparts.pdf#7"
+        ]
+      },
+      {
+        "topic": "shipping charge calculation",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#4",
+            "quote": "A standard flat shipping fee of EUR 250.00 per consignment applies to all deliveries within the European Union (EU)."
+          },
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#5",
+            "quote": "Port-specific surcharges are applied when the destination port lies outside the EU or when special handling is required."
+          }
+        ],
+        "unverified_quotes": [
+          "Non-EU Mediterranean ports ... EUR 180 per consignment",
+          "Urgent Delivery Surcharge ... 15 % of the total net order value (post-discount).",
+          "Hazardous material ... surcharge of $0.25 USD per kilogram"
+        ],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "supplier_terms_oceanparts.pdf#4",
+          "supplier_terms_hellas.pdf#4",
+          "supplier_terms_oceanparts.pdf#7",
+          "supplier_terms_hellas.pdf#5",
+          "supplier_terms_oceanparts.pdf#2",
+          "supplier_terms_hellas.pdf#7"
+        ]
+      },
+      {
+        "topic": "order total computation",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#1",
+            "quote": "The discount is applied to the line-item unit price before taxes and shipping charges."
+          },
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#7",
+            "quote": "Quotation Issuance - Supplier returns a formal quotation within 3 business days, indicating unit prices, discount tier, shipping charges, and any applicable surcharges."
+          }
+        ],
+        "unverified_quotes": [
+          "Discounts are applied on the net list price before taxes and shipping fees."
+        ],
+        "missing": "Specific tax rates or rules for calculating taxes; exact shipping charge amounts or formulas; how to combine multiple line-item discounts into a total order cost.",
+        "note": "",
+        "retrieved": [
+          "supplier_terms_oceanparts.pdf#1",
+          "supplier_terms_oceanparts.pdf#7",
+          "supplier_terms_hellas.pdf#1",
+          "supplier_terms_oceanparts.pdf#0",
+          "supplier_terms_hellas.pdf#6",
+          "supplier_terms_hellas.pdf#0"
+        ]
+      },
+      {
+        "topic": "lead time reporting",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "spares_catalogue.csv#3",
+            "quote": "lead_time_days: 25"
+          }
+        ],
+        "unverified_quotes": [
+          "During Meridian's scheduled dry-dock periods... all non-essential orders must be placed at least 45 days in advance"
+        ],
+        "missing": "Supplier‑specific lead‑time constraints for Hellas Marine Supply are not provided in the excerpts",
+        "note": "",
+        "retrieved": [
+          "spares_catalogue.csv#3",
+          "spares_catalogue.csv#5",
+          "spares_catalogue.csv#4",
+          "supplier_terms_oceanparts.pdf#8",
+          "supplier_terms_hellas.pdf#0",
+          "supplier_terms_oceanparts.pdf#6"
+        ]
+      },
+      {
+        "topic": "stock availability status",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#5",
+            "quote": "Only applicable to stocked items that are physically present at the Rotterdam hub."
+          }
+        ],
+        "unverified_quotes": [
+          "stock_qty: 2; ... min_order_qty: 1",
+          "stock_qty: 0; ... min_order_qty: 5",
+          "stock_qty: 0; ... min_order_qty: 1"
+        ],
+        "missing": "Definition of approved vs non‑approved vendors and rules for stating unavailability due to non‑approved supplier.",
+        "note": "",
+        "retrieved": [
+          "spares_catalogue.csv#3",
+          "spares_catalogue.csv#5",
+          "spares_catalogue.csv#4",
+          "supplier_terms_oceanparts.pdf#5",
+          "supplier_terms_hellas.pdf#9",
+          "supplier_terms_hellas.pdf#0"
+        ]
+      },
+      {
+        "topic": "supplier term summary",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "supplier_terms_hellas.pdf#6",
+            "quote": "Return defective unit with RMA number (issued on request)"
+          },
+          {
+            "chunk_id": "supplier_terms_oceanparts.pdf#5",
+            "quote": "Returned goods are accepted under the following conditions"
+          }
+        ],
+        "unverified_quotes": [
+          "Mechanical equipment ... Warranty Period ... 24 months",
+          "Warranty ... period of 24 months from the date of shipment"
+        ],
+        "missing": "Specific payment terms (e.g., net days, discount for early payment) for each supplier are not provided in the excerpts.",
+        "note": "",
+        "retrieved": [
+          "supplier_terms_hellas.pdf#0",
+          "supplier_terms_hellas.pdf#10",
+          "supplier_terms_oceanparts.pdf#8",
+          "supplier_terms_oceanparts.pdf#5",
+          "supplier_terms_oceanparts.pdf#11",
+          "supplier_terms_hellas.pdf#6"
+        ]
+      }
+    ],
+    "flagged": [],
+    "summary": "8/8 must-answer topics grounded in the documents; 0 flagged as unsupported."
+  }
+}

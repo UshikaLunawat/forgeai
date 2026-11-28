@@ -1,0 +1,1 @@
+Build a procurement assistant for our ship superintendents. It should find spare parts in our catalogue (part numbers, prices, stock, lead times), compare the terms of our two approved suppliers, and work out order totals including volume discounts and shipping charges. It must not approve purchases, place orders, or recommend suppliers that are not on the approved list.

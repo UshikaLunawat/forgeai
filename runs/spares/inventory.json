@@ -1,0 +1,96 @@
+{
+  "documents": [
+    {
+      "doc_id": "spares_catalogue.csv",
+      "kind": "csv",
+      "words": 1235,
+      "sha256": "431da8d9cff81ab8",
+      "summary": "The document is a CSV catalogue of spare parts for marine engine equipment, listing part numbers, descriptions, associated equipment, manufacturers, suppliers, pricing, stock levels, lead times, and minimum order quantities. It is intended for procurement, maintenance, and inventory management staff in ship operations or marine supply companies.",
+      "topics": [
+        "part_no",
+        "description",
+        "equipment",
+        "maker",
+        "supplier",
+        "unit_price_usd",
+        "stock_qty",
+        "lead_time_days",
+        "min_order_qty",
+        "fuel filter element",
+        "mechanical seal kit",
+        "injector nozzle set",
+        "hydraulic hose",
+        "V-belt",
+        "gasket set"
+      ],
+      "facts_style": "numeric tables",
+      "gaps": [
+        "no contact phone/email for suppliers",
+        "no warranty or guarantee information",
+        "no compatibility cross‑reference for other engine models"
+      ],
+      "columns": [
+        "part_no",
+        "description",
+        "equipment",
+        "maker",
+        "supplier",
+        "unit_price_usd",
+        "stock_qty",
+        "lead_time_days",
+        "min_order_qty"
+      ],
+      "rows": 50
+    },
+    {
+      "doc_id": "supplier_terms_hellas.pdf",
+      "kind": "pdf",
+      "words": 1577,
+      "sha256": "ed366a6a14dd1afe",
+      "summary": "The document outlines the commercial terms and conditions governing purchases of technical equipment, spare parts, and consumables from Hellas Marine Supply to Meridian Shipping Ltd, effective from 1 December 2026. It details pricing, discounts, payment, shipping, warranty, returns, and operational cut‑off times to ensure a transparent supply‑chain relationship.",
+      "topics": [
+        "Scope and Purpose",
+        "Discount Structure",
+        "Pricing, Taxes, and Currency",
+        "Payment Terms",
+        "Shipping Fees and Port Surcharges",
+        "Warranty",
+        "Returns Window and Procedure",
+        "Operational Cut‑Off Times",
+        "Contact Details"
+      ],
+      "facts_style": "policy rules, numeric tables, procedures, contact info",
+      "gaps": [
+        "No clause on confidentiality or data protection",
+        "Absence of dispute resolution or governing law provisions",
+        "No explicit process for amending the commercial terms themselves"
+      ]
+    },
+    {
+      "doc_id": "supplier_terms_oceanparts.pdf",
+      "kind": "pdf",
+      "words": 1548,
+      "sha256": "d01af3b444b9de0e",
+      "summary": "The document outlines OceanParts BV's supply terms for providing marine-engine components and related consumables to Meridian Shipping Ltd, effective 1 December 2026. It details commercial conditions, discounts, payment, shipping, warranties, returns, order procedures, and contacts.",
+      "topics": [
+        "Volume Discount Structure",
+        "Payment Terms",
+        "Shipping Charges & Free-Shipping Threshold",
+        "Urgent Delivery Surcharge",
+        "Warranty",
+        "Returns & Restocking",
+        "Order Placement Procedure",
+        "Dry‑dock Scheduling Exceptions",
+        "Points of Contact",
+        "Force Majeure"
+      ],
+      "facts_style": "policy rules, numeric tables, procedures, contact info",
+      "gaps": [
+        "No detailed lead‑time for custom‑manufactured parts beyond the 30‑day maximum.",
+        "Absence of dispute escalation process beyond the 30‑day invoice dispute window.",
+        "Missing information on insurance coverage for shipments."
+      ]
+    }
+  ],
+  "skipped": []
+}

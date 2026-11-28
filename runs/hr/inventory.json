@@ -5,7 +5,7 @@
       "kind": "pdf",
       "words": 1455,
       "sha256": "3e89e060e4cbb921",
-      "summary": "The document is Meridian Shipping Ltd's Code of Conduct effective 1 January 2025, outlining expected behaviour and compliance requirements for all employees, officers, directors, agents and third‑party representatives worldwide. It is intended for staff in Rotterdam, Singapore and any other locations where the company operates.",
+      "summary": "The document is Meridian Shipping Ltd's Code of Conduct, effective 1 January 2025, outlining behavioural standards and compliance requirements for all employees, officers, directors, agents and third‑party representatives worldwide. It is intended for staff in Rotterdam, Singapore and all other company locations.",
       "topics": [
         "Purpose and Scope",
         "Gifts, Entertainment and Hospitality",
@@ -17,13 +17,11 @@
         "Monitoring, Training and Review",
         "Consequences of Breaches"
       ],
-      "facts_style": "policy rules, numeric limits (e.g., EUR/SGD caps, percentage ownership thresholds), procedural steps (register entries, approvals, reporting timelines), contact information (email addresses, phone numbers, portal URLs), and record‑keeping requirements",
+      "facts_style": "policy rules, numeric limits (e.g., gift value thresholds, training completion rates), procedural steps (e.g., registration, approvals, reporting workflows), contact information (email addresses, phone numbers, portal URLs), tables of breach categories and disciplinary actions",
       "gaps": [
-        "No explicit guidance on remote‑work or flexible‑working arrangements",
-        "Absence of a detailed data‑privacy policy beyond IT security basics",
-        "No mention of environmental sustainability or carbon‑footprint responsibilities",
-        "Lacks a grievance escalation matrix for cross‑border disputes",
-        "No specific instructions for handling gifts or hospitality from government officials"
+        "No detailed procedure for handling data breaches or cyber‑security incidents",
+        "No specific guidance on remote work or bring‑your‑own‑device policies",
+        "Absence of a formal environmental sustainability or carbon‑footprint policy"
       ]
     },
     {
@@ -31,12 +29,12 @@
       "kind": "pdf",
       "words": 1649,
       "sha256": "e1c4a11c1f66a446",
-      "summary": "The document outlines Meridian Shipping Ltd's leave policy for shore‑based staff at the Rotterdam and Singapore offices, detailing entitlements, procedures, and approval hierarchies for various types of leave effective 1 January 2025. It is intended for all permanent and fixed‑term employees in those locations.",
+      "summary": "The document outlines Meridian Shipping Ltd's leave policy for shore‑based staff in its Rotterdam and Singapore offices, detailing entitlements, procedures, and approvals for various types of leave effective 1 January 2025. It is intended for all permanent and fixed‑term employees at those locations.",
       "topics": [
         "Scope & Purpose",
         "Annual Leave Entitlement and Accrual",
-        "Annual Leave Booking Rules and Notice Periods",
-        "Carry‑Over Limits",
+        "Booking Rules, Notice Periods and Peak‑Season Restrictions",
+        "Carry‑Over Limits and Deadlines",
         "Approval Authority and Escalation",
         "Public Holidays (Rotterdam and Singapore)",
         "Sick Leave Reporting and Paid Sick Days",
@@ -44,14 +42,14 @@
         "Parental Leave (Maternity, Paternity, Adoption, Shared)",
         "Compassionate (Bereavement) Leave",
         "Unpaid Leave (General and Extended)",
-        "Dry‑Dock Period Special Conditions"
+        "Dry‑Dock Period Exceptions"
       ],
-      "facts_style": "policy rules, numeric tables (e.g., entitlement days by service length), step‑by‑step procedures, contact emails and portal URLs",
+      "facts_style": "policy rules, numeric tables (entitlement days, service length, notice periods), step‑by‑step procedures, email contacts for approvers, accrual formulas, and specific dates for public holidays.",
       "gaps": [
-        "No details on how leave balances are displayed to employees in the HRIS",
-        "Absence of a grievance or appeal process for denied leave requests",
-        "Lacks information on part‑time or flexible‑working staff leave calculations",
-        "No explicit guidance on how overlapping public holidays and annual leave are handled"
+        "No guidance on how leave balances are displayed to employees in the HRIS.",
+        "No explicit process for disputing denied leave requests.",
+        "No mention of remote‑work or flexible‑working arrangements affecting leave.",
+        "Absence of a detailed FAQ or examples for complex scenarios (e.g., overlapping holidays and leave)."
       ]
     },
     {
@@ -59,27 +57,29 @@
       "kind": "pdf",
       "words": 1782,
       "sha256": "c4ab5a4ac1113146",
-      "summary": "The Business Travel and Expenses Policy outlines the rules and procedures for booking, approving, and reimbursing business travel and related expenses for employees, contractors, and consultants of Meridian Shipping Ltd in its Rotterdam and Singapore offices, as well as on-board vessels. It is intended for all personnel who travel for company business.",
+      "summary": "The Business Travel and Expenses Policy outlines the rules for booking, approving, and reimbursing travel and related expenses for Meridian Shipping Ltd employees, contractors and consultants in the Rotterdam and Singapore offices and on‑board vessels. It is intended for all staff who travel for business after 31 December 2024.",
       "topics": [
         "Scope and Purpose",
         "Travel Authorization and Approval Limits",
-        "Booking Channels and Emergency Travel",
+        "Booking Channels (Concur, TMC, Emergency)",
         "Air Travel Class Rules",
-        "Accommodation Rate Caps and Stay Limits",
+        "Hotel Rate Caps and Stay Limits",
         "Dry‑dock Accommodation Exceptions",
-        "Per Diem Rates and Calculations",
-        "Ground Transportation (private car mileage, taxis, public transport)",
+        "Per Diem Rates (Meals & Incidentals)",
+        "Ground Transportation (Mileage, Taxis, Public Transport)",
         "Parking and Tolls",
         "Receipts, Documentation & Claim Deadlines",
         "Non‑Reimbursable Items",
-        "Corporate Card Usage"
+        "Corporate Card Usage",
+        "Contact Points (travel@meridianshipping.com, finance.cards@meridianshipping.com)",
+        "Expense Submission Process (Concur)"
       ],
-      "facts_style": "policy rules, numeric tables (e.g., cost thresholds, rate caps, per‑diem amounts), step‑by‑step procedures, contact information, system references (Concur, travel@meridianshipping.com)",
+      "facts_style": "policy rules, numeric tables (approval thresholds, hotel caps, per‑diem amounts, mileage rates), step‑by‑step procedures (approval workflow, booking process, claim submission), contact information, system references (Concur, TMC, corporate card).",
       "gaps": [
-        "No guidance on travel insurance requirements or coverage.",
-        "No explicit process for handling lost or stolen corporate cards.",
-        "No details on how currency fluctuations are handled beyond ECB rates.",
-        "No mention of sustainability or carbon‑offset travel options."
+        "No guidance on handling currency fluctuations for expenses incurred in non‑Euro/SGD currencies beyond the ECB conversion rate.",
+        "Absence of a detailed escalation process for disputed or denied claims.",
+        "Lacks specifics on travel insurance requirements or coverage.",
+        "No explicit procedure for updating the policy after the effective date."
       ]
     }
   ],

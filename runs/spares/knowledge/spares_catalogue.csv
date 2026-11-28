@@ -1,0 +1,51 @@
+part_no,description,equipment,maker,supplier,unit_price_usd,stock_qty,lead_time_days,min_order_qty
+MP-1001,Fuel filter element,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,120,15,7,1
+MP-1002,Lubricating oil filter,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,95,0,14,2
+MP-1003,Injector nozzle set,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,2500,3,30,1
+MP-1004,Mechanical seal kit,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,800,5,21,1
+MP-1005,Upper bearing block,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,450,2,28,1
+MP-1006,V-belt 25mm x 1000mm,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,45,20,5,5
+MP-1007,Impeller for fuel pump,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,320,0,21,1
+MP-1008,Carbon steel gasket set,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,60,12,7,10
+MP-1009,Water separator element,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,210,8,14,1
+MP-1010,Hydraulic hose 4in x 2m,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,85,25,10,5
+MP-1011,Fuel filter element,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,75,30,5,1
+MP-1012,Oil filter cartridge,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,55,0,12,2
+MP-1013,Injector nozzle,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,680,4,20,1
+MP-1014,Mechanical seal,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,420,6,18,1
+MP-1015,Bearing set (cylinder),Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,190,9,14,2
+MP-1016,V-belt 20mm x 800mm,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,32,40,4,10
+MP-1017,Impeller for cooling pump,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,150,0,16,1
+MP-1018,Gasket kit (cylinder head),Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,48,22,7,5
+MP-1019,Hydraulic hose 2in x 1.5m,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,70,18,9,5
+MP-1020,Alfa Laval purifier element,Alfa Laval purifier,Alfa Laval,OceanParts BV,340,7,12,1
+MP-1021,Alfa Laval purifier gasket,Alfa Laval purifier,Alfa Laval,OceanParts BV,55,15,6,5
+MP-1022,Alfa Laval purifier bearing,Alfa Laval purifier,Alfa Laval,OceanParts BV,210,3,20,1
+MP-1023,Alfa Laval purifier V-belt,Alfa Laval purifier,Alfa Laval,OceanParts BV,38,28,5,10
+MP-1024,Alfa Laval purifier impeller,Alfa Laval purifier,Alfa Laval,OceanParts BV,275,0,22,1
+MP-1025,Ballast pump impeller,Ballast pump,Grundfos,OceanParts BV,420,2,25,1
+MP-1026,Ballast pump mechanical seal,Ballast pump,Grundfos,OceanParts BV,310,4,18,1
+MP-1027,Ballast pump bearing set,Ballast pump,Grundfos,OceanParts BV,180,6,14,2
+MP-1028,Ballast pump V-belt,Ballast pump,Grundfos,OceanParts BV,42,35,5,5
+MP-1029,Ballast pump gasket,Ballast pump,Grundfos,OceanParts BV,58,12,7,10
+MP-1030,Anode block (zinc),Hull,Various,Hellas Marine Supply,95,20,10,5
+MP-1031,Anode block (aluminum),Hull,Various,Hellas Marine Supply,110,0,12,5
+MP-1032,Valve stem kit,Deck valve,Various,OceanParts BV,130,9,8,1
+MP-1033,Valve seat ring,Deck valve,Various,OceanParts BV,85,14,9,2
+MP-1034,Valve packing material,Deck valve,Various,OceanParts BV,30,40,6,10
+MP-1035,Hydraulic hose 3in x 3m,Hydraulic system,Various,Hellas Marine Supply,95,22,10,5
+MP-1036,"Hydraulic hose fitting 1/2""",Hydraulic system,Various,Hellas Marine Supply,12,100,3,20
+MP-1037,Engine room fire alarm sensor,Engine room,Various,OceanParts BV,250,5,15,1
+MP-1038,Engine room temperature sensor,Engine room,Various,OceanParts BV,180,8,12,1
+MP-1039,High pressure fuel pump seal,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,275,0,20,1
+MP-1040,Low pressure fuel pump gasket,Main engine MAN B&W 6S50MC,MAN,OceanParts BV,68,16,8,5
+MP-1041,Auxiliary engine coolant hose 2in x 4m,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,110,10,9,2
+MP-1042,Auxiliary engine coolant hose fitting,Auxiliary engine Yanmar 6EY18,Yanmar,Hellas Marine Supply,14,80,4,20
+MP-1043,Propeller shaft bearing,Propulsion,Various,OceanParts BV,650,1,30,1
+MP-1044,Propeller shaft seal,Propulsion,Various,OceanParts BV,530,0,28,1
+MP-1045,Deck crane hydraulic hose 2in x 5m,Deck crane,Various,OceanParts BV,140,7,12,1
+MP-1046,"Deck crane hydraulic fitting 1""",Deck crane,Various,OceanParts BV,18,55,5,10
+MP-1047,Engine room ventilation filter,Engine room,Various,OceanParts BV,90,13,7,1
+MP-1048,Engine room exhaust gasket,Engine room,Various,OceanParts BV,65,19,6,5
+MP-1049,Auxiliary generator brush set,Aux generator,Various,Hellas Marine Supply,75,22,10,2
+MP-1050,Auxiliary generator bearing,Aux generator,Various,Hellas Marine Supply,210,3,18,1

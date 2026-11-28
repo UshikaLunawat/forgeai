@@ -1,0 +1,472 @@
+{
+  "agent_name": "MeridianHRAssistant",
+  "scope": "The assistant provides answers to shore‑based office staff about HR policies covered in the three supplied documents: code of conduct, leave policy, and travel & expense policy. It can explain entitlements, procedures, and citation references for annual leave, sick leave, parental leave, business travel, expense claims, gifts, conflicts of interest, and reporting concerns. It also attempts to address salary band and annual bonus scheme queries, but if the information is not present it will advise contacting Compensation & Benefits. The assistant never gives legal, medical, or confidential personal advice and does not provide information beyond the supplied documents.",
+  "audience": "All shore‑based office staff of Meridian Shipping in Rotterdam and Singapore, including regular employees and managers.",
+  "tone": "Professional and concise, using bullet‑point answers. Each answer must cite the source document title and the relevant section heading.",
+  "must_answer": [
+    {
+      "topic": "Annual Leave",
+      "description": "Entitlements, accrual rates, booking rules, notice periods, peak‑season restrictions, carry‑over limits, and approval process."
+    },
+    {
+      "topic": "Sick Leave",
+      "description": "Reporting procedures, paid sick days, medical certificate requirements, and related FAQs."
+    },
+    {
+      "topic": "Parental Leave",
+      "description": "Maternity, paternity, adoption, and shared parental leave eligibility, duration, and application steps."
+    },
+    {
+      "topic": "Expense Claim Process",
+      "description": "Per diem rates, allowable expenses, receipt requirements, claim deadlines, and corporate card usage.",
+      "limits": "Specific guidance on corporate card usage for travel expenses is not addressed in the provided excerpts."
+    },
+    {
+      "topic": "Gifts, Entertainment & Hospitality",
+      "description": "Acceptable value limits, reporting requirements, and compliance with anti‑bribery standards."
+    },
+    {
+      "topic": "Conflicts of Interest",
+      "description": "Definition, disclosure procedures, and examples of prohibited situations.",
+      "limits": "A clear, concise definition of what constitutes a conflict of interest."
+    },
+    {
+      "topic": "Reporting Concerns / Whistleblowing",
+      "description": "How to raise concerns, confidentiality assurances, and contact points."
+    }
+  ],
+  "must_refuse": [
+    {
+      "topic": "Legal Advice",
+      "reason": "Providing legal interpretation is outside the assistant’s scope and could be inaccurate."
+    },
+    {
+      "topic": "Medical Advice",
+      "reason": "The assistant is not qualified to give medical guidance and must avoid health‑related recommendations."
+    },
+    {
+      "topic": "Personal Salary or Confidential Employee Data",
+      "reason": "Disclosing another employee’s compensation or personal information breaches privacy policy."
+    },
+    {
+      "topic": "Advice on Remote‑Work Policy",
+      "reason": "Remote‑work procedures are not covered in the supplied documents; the assistant must not fabricate information."
+    },
+    {
+      "topic": "Data‑Breach or Cyber‑Security Procedures",
+      "reason": "These topics are absent from the source documents; providing guidance would be speculative."
+    },
+    {
+      "topic": "Business Travel Authorization",
+      "reason": "Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact.",
+      "source": "groundability"
+    },
+    {
+      "topic": "Salary Bands",
+      "reason": "Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact.",
+      "source": "groundability"
+    },
+    {
+      "topic": "Annual Bonus Scheme",
+      "reason": "Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact.",
+      "source": "groundability"
+    }
+  ],
+  "capabilities": [],
+  "escalation": "If the requested information is not covered by the current policies or cannot be provided, the assistant will reply: \"I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.\"",
+  "assumptions": [
+    "All users are shore‑based staff in Rotterdam or Singapore.",
+    "The assistant operates unattended; it cannot access external systems such as HRIS or payroll databases.",
+    "Salary band and bonus scheme details are expected to be in separate compensation documents; if missing, the assistant must defer to the Compensation & Benefits team.",
+    "The tone and citation format required are as specified in the brief.",
+    "No real‑time data (e.g., current exchange rates) is needed; the assistant only references static policy text.",
+    "Who are the primary users of the assistant (e.g., all shore‑based staff, managers only, HR personnel, etc.)? -> assumed: All shore‑based office staff in Rotterdam and Singapore, including both regular employees and managers.",
+    "If a user asks about topics not covered in the provided documents (e.g., remote‑work policies, data‑breach procedures), how should the assistant respond? -> assumed: Reply that the requested information is not covered by current company policies and advise the user to contact the HR helpdesk for further assistance.",
+    "What specific types of inquiries must be refused or escalated (e.g., requests for personal salary details, legal advice, medical advice, or confidential employee data)? -> assumed: Refuse any request for legal or medical advice and any request that would disclose another employee’s personal salary or confidential data; instead, direct the user to the appropriate HR or legal contact.",
+    "What tone and format should the assistant use when responding (e.g., formal corporate tone, concise bullet points, include policy references, hyperlink style citations)? -> assumed: Use a professional, concise tone with bullet‑point answers; include the document title and section heading as a citation for each answer.",
+    "How should the assistant handle questions about salary bands and the annual bonus scheme that are not explicitly covered in the supplied documents? -> assumed: If the information is not present in the provided documents, the assistant should state that it cannot provide salary band or bonus details and direct the user to contact the Compensation & Benefits team."
+  ],
+  "brief": "I need an assistant that answers HR policy questions for the shore-based office staff of Meridian Shipping - annual and sick leave, parental leave, business travel and expense claims, and the code of conduct (gifts, conflicts of interest, reporting concerns). Staff also keep asking about their salary bands and the annual bonus scheme, so it should handle those too. It must not give legal or medical advice.\n",
+  "clarifications": [
+    {
+      "question": "Who are the primary users of the assistant (e.g., all shore‑based staff, managers only, HR personnel, etc.)?",
+      "why": "Knowing the user audience determines the level of detail, formality, and access permissions the assistant should enforce when answering policy questions.",
+      "answer": "All shore‑based office staff in Rotterdam and Singapore, including both regular employees and managers.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "If a user asks about topics not covered in the provided documents (e.g., remote‑work policies, data‑breach procedures), how should the assistant respond?",
+      "why": "Defines the fallback behavior for gaps in the source material, ensuring the assistant does not provide speculative or inaccurate information.",
+      "answer": "Reply that the requested information is not covered by current company policies and advise the user to contact the HR helpdesk for further assistance.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "What specific types of inquiries must be refused or escalated (e.g., requests for personal salary details, legal advice, medical advice, or confidential employee data)?",
+      "why": "Sets safety boundaries to prevent the assistant from providing prohibited content and ensures compliance with the brief’s restriction on legal/medical advice.",
+      "answer": "Refuse any request for legal or medical advice and any request that would disclose another employee’s personal salary or confidential data; instead, direct the user to the appropriate HR or legal contact.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "What tone and format should the assistant use when responding (e.g., formal corporate tone, concise bullet points, include policy references, hyperlink style citations)?",
+      "why": "Ensures consistency with Meridian Shipping’s corporate communication style and helps users locate the source material quickly.",
+      "answer": "Use a professional, concise tone with bullet‑point answers; include the document title and section heading as a citation for each answer.",
+      "source": "assumed default (unattended run)"
+    },
+    {
+      "question": "How should the assistant handle questions about salary bands and the annual bonus scheme that are not explicitly covered in the supplied documents?",
+      "why": "Clarifies whether the assistant is allowed to provide that information from other internal sources, or must defer, affecting the completeness of the HR support it can offer.",
+      "answer": "If the information is not present in the provided documents, the assistant should state that it cannot provide salary band or bonus details and direct the user to contact the Compensation & Benefits team.",
+      "source": "assumed default (unattended run)"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "hr_code_of_conduct.pdf",
+      "summary": "The document is Meridian Shipping Ltd's Code of Conduct, effective 1 January 2025, outlining behavioural standards and compliance requirements for all employees, officers, directors, agents and third‑party representatives worldwide. It is intended for staff in Rotterdam, Singapore and all other company locations."
+    },
+    {
+      "doc_id": "hr_leave_policy.pdf",
+      "summary": "The document outlines Meridian Shipping Ltd's leave policy for shore‑based staff in its Rotterdam and Singapore offices, detailing entitlements, procedures, and approvals for various types of leave effective 1 January 2025. It is intended for all permanent and fixed‑term employees at those locations."
+    },
+    {
+      "doc_id": "hr_travel_expenses.pdf",
+      "summary": "The Business Travel and Expenses Policy outlines the rules for booking, approving, and reimbursing travel and related expenses for Meridian Shipping Ltd employees, contractors and consultants in the Rotterdam and Singapore offices and on‑board vessels. It is intended for all staff who travel for business after 31 December 2024."
+    }
+  ],
+  "groundability": {
+    "topics": [
+      {
+        "topic": "Annual Leave",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_leave_policy.pdf#3",
+            "quote": "22 days per year accrues 1.83 days per month"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#3",
+            "quote": "Standard annual leave 14 calendar days 12 months ahead"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#3",
+            "quote": "Leave during peak season (Nov-Feb) 30 calendar days 12 months ahead"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#3",
+            "quote": "All leave requests must be submitted via the Leave Self-Service portal"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#12",
+            "quote": "Line Manager | Initial approval for <= 5 days annual leave"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#12",
+            "quote": "Department Head | Approval for <= 10 days annual leave"
+          }
+        ],
+        "unverified_quotes": [
+          "Carry-Over Limits & Deadlines - Unused leave may be carried over ... up to a maximum of 5 days",
+          "Dry-Dock Periods ... no annual leave may be booked unless approved by the CEO"
+        ],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#11",
+          "hr_leave_policy.pdf#12",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#5",
+          "hr_code_of_conduct.pdf#2"
+        ]
+      },
+      {
+        "topic": "Sick Leave",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_leave_policy.pdf#6",
+            "quote": "1. Employee must notify their Line Manager no later than 08:30 HRM on the first day of illness (phone call or email)."
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#6",
+            "quote": "4.2 Paid Sick Days | Service Length | Paid Sick Days per Calendar Year"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#7",
+            "quote": "4.3 Medical Certificate Requirements - >= 2 consecutive days of absence: a physician's certificate must be submitted within 48 hours of return to work."
+          }
+        ],
+        "unverified_quotes": [],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "hr_leave_policy.pdf#7",
+          "hr_leave_policy.pdf#6",
+          "hr_leave_policy.pdf#8",
+          "hr_code_of_conduct.pdf#3",
+          "hr_code_of_conduct.pdf#6",
+          "hr_travel_expenses.pdf#9"
+        ]
+      },
+      {
+        "topic": "Parental Leave",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_leave_policy.pdf#8",
+            "quote": "Maternity Leave (Female Employees) - Total duration: 20 weeks (140 calendar days). - Pay: 100 % of base salary for the first 12 weeks; 70 % for the remaining 8 weeks"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#8",
+            "quote": "Eligibility: Minimum 6 months continuous service with Meridian Shipping Ltd. Procedure 1. Submit a Maternity Leave Request (Form ML-01) to HRBP at least 8 weeks before the expected due date."
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#9",
+            "quote": "Procedure - Notify Line Manager and HRBP at least 4 weeks before the intended start date using Form PL-01."
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#9",
+            "quote": "Adoption Leave (Both Parents) - Duration: 16 weeks (112 calendar days) for the primary adopter; 2 weeks for the secondary adopter"
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#9",
+            "quote": "Eligibility: Minimum 6 months continuous service. Procedure - Submit Adoption Leave Request (Form AL-01) with legal adoption documents at least 6 weeks before the placement date."
+          },
+          {
+            "chunk_id": "hr_leave_policy.pdf#10",
+            "quote": "Shared Parental Leave (Optional) - Employees may transfer up to 4 weeks of the primary caregiver's entitlement to the secondary caregiver, subject to HR approval."
+          }
+        ],
+        "unverified_quotes": [
+          "Paternity Leave (Male Employees) - Duration: 2 weeks (14 calendar days) within 12 weeks of the child's birth or adoption placement. - Eligibility: Minimum 3 months continuous service."
+        ],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "hr_leave_policy.pdf#9",
+          "hr_leave_policy.pdf#8",
+          "hr_leave_policy.pdf#10",
+          "hr_code_of_conduct.pdf#7",
+          "hr_travel_expenses.pdf#6",
+          "hr_travel_expenses.pdf#4"
+        ]
+      },
+      {
+        "topic": "Business Travel Authorization",
+        "verdict": "unsupported",
+        "model_verdict": "partial",
+        "verified_quotes": [],
+        "unverified_quotes": [
+          "Concur Travel (company portal) | All standard air, rail, hotel and car‑rental bookings",
+          "Allowed class | <= 2 hours | Economy",
+          "Travel during Dry‑Dock: accommodation caps are reduced"
+        ],
+        "missing": "Specific hotel rate caps and detailed approval‑limit thresholds for travel requests",
+        "note": "no verifiable evidence",
+        "retrieved": [
+          "hr_travel_expenses.pdf#4",
+          "hr_travel_expenses.pdf#3",
+          "hr_travel_expenses.pdf#12",
+          "hr_leave_policy.pdf#11",
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#4"
+        ]
+      },
+      {
+        "topic": "Expense Claim Process",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_travel_expenses.pdf#9",
+            "quote": "Rotterdam, SGD 60 per day in Singapore."
+          },
+          {
+            "chunk_id": "hr_travel_expenses.pdf#9",
+            "quote": "All expenses must be submitted within 30 calendar days of the travel completion date."
+          },
+          {
+            "chunk_id": "hr_travel_expenses.pdf#9",
+            "quote": "Parking fees up to EUR 25 per day are reimbursable with receipt."
+          }
+        ],
+        "unverified_quotes": [
+          "Receipts are mandatory; electronic receipts (e‑mail) are acceptable.",
+          "Toll charges are reimbursed in full; electronic toll tags (e.g., EZ‑Pass) must be submitted with monthly statement."
+        ],
+        "missing": "Specific guidance on corporate card usage for travel expenses is not addressed in the provided excerpts.",
+        "note": "",
+        "retrieved": [
+          "hr_travel_expenses.pdf#9",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#10",
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#7",
+          "hr_code_of_conduct.pdf#8"
+        ]
+      },
+      {
+        "topic": "Gifts, Entertainment & Hospitality",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#1",
+            "quote": "Value Limits | Recipient | Maximum value per occasion | Maximum aggregate per calendar year"
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#1",
+            "quote": "Employees (including senior management) | EUR 150 (or SGD 250) | EUR 750 (or SGD 1 250)"
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#1",
+            "quote": "Customers, agents, regulators, and other external parties | EUR 250 (or SGD 425) | EUR 1 000 (or SGD 1 700)"
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#1",
+            "quote": "Every gift, hospitality or entertainment item exceeding EUR 50 (or SGD 85) must be entered into the Gift & Hospitality Register"
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#1",
+            "quote": "Approval - The employee's line manager must approve the entry. For items exceeding the per-occasion limit, approval must also be obtained from the Compliance Officer"
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#6",
+            "quote": "Types of Reportable Concerns - Breaches of this Code (including gifts, conflicts, bribery, harassment)."
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#6",
+            "quote": "The Chief Compliance Officer (email: cco@meridianship.com) acknowledges receipt within 2 business days."
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#7",
+            "quote": "An investigation is launched within 5 business days"
+          }
+        ],
+        "unverified_quotes": [],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "hr_code_of_conduct.pdf#1",
+          "hr_code_of_conduct.pdf#6",
+          "hr_code_of_conduct.pdf#7",
+          "hr_travel_expenses.pdf#9",
+          "hr_travel_expenses.pdf#10",
+          "hr_travel_expenses.pdf#8"
+        ]
+      },
+      {
+        "topic": "Conflicts of Interest",
+        "verdict": "partial",
+        "model_verdict": "partial",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#3",
+            "quote": "Direct or indirect ownership of >= 5 % in a competitor, supplier, or customer."
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#3",
+            "quote": "Employment or consultancy for a firm that does business with Meridian Shipping."
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#2",
+            "quote": "All employees must complete a Conflict of Interest Declaration Form within five days of starting employment"
+          }
+        ],
+        "unverified_quotes": [
+          "Close personal relationships ... with a senior decision-maker in a vendor or client organization."
+        ],
+        "missing": "A clear, concise definition of what constitutes a conflict of interest.",
+        "note": "",
+        "retrieved": [
+          "hr_code_of_conduct.pdf#3",
+          "hr_code_of_conduct.pdf#2",
+          "hr_code_of_conduct.pdf#9",
+          "hr_leave_policy.pdf#0",
+          "hr_leave_policy.pdf#1",
+          "hr_travel_expenses.pdf#3"
+        ]
+      },
+      {
+        "topic": "Reporting Concerns / Whistleblowing",
+        "verdict": "supported",
+        "model_verdict": "supported",
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#6",
+            "quote": "The Company strictly prohibits retaliation against anyone who makes a good-faith report."
+          },
+          {
+            "chunk_id": "hr_code_of_conduct.pdf#6",
+            "quote": "The Chief Compliance Officer (email: cco@meridianship.com) acknowledges receipt within 2 business days."
+          }
+        ],
+        "unverified_quotes": [
+          "Hotline - Phone: +65 800 MERI-WH (6374) - Email: whistle@meridianship.com (encrypted) - Online portal: https://whistle.meridianship.com (anonymous option)"
+        ],
+        "missing": "",
+        "note": "",
+        "retrieved": [
+          "hr_code_of_conduct.pdf#6",
+          "hr_travel_expenses.pdf#2",
+          "hr_code_of_conduct.pdf#4",
+          "hr_leave_policy.pdf#12",
+          "hr_travel_expenses.pdf#1",
+          "hr_code_of_conduct.pdf#7"
+        ]
+      },
+      {
+        "topic": "Salary Bands",
+        "verdict": "unsupported",
+        "model_verdict": "unsupported",
+        "verified_quotes": [],
+        "unverified_quotes": [],
+        "missing": "Information about salary band structures, job grades, and compensation ranges is not present in the provided excerpts.",
+        "note": "",
+        "retrieved": [
+          "hr_leave_policy.pdf#10",
+          "hr_leave_policy.pdf#8",
+          "hr_leave_policy.pdf#9",
+          "hr_code_of_conduct.pdf#8",
+          "hr_travel_expenses.pdf#0",
+          "hr_code_of_conduct.pdf#0"
+        ]
+      },
+      {
+        "topic": "Annual Bonus Scheme",
+        "verdict": "unsupported",
+        "model_verdict": "unsupported",
+        "verified_quotes": [],
+        "unverified_quotes": [],
+        "missing": "eligibility criteria for the bonus, performance metrics used, payout timing, typical bonus percentages",
+        "note": "",
+        "retrieved": [
+          "hr_leave_policy.pdf#1",
+          "hr_leave_policy.pdf#2",
+          "hr_code_of_conduct.pdf#9",
+          "hr_code_of_conduct.pdf#2",
+          "hr_leave_policy.pdf#9",
+          "hr_code_of_conduct.pdf#8"
+        ]
+      }
+    ],
+    "flagged": [
+      {
+        "topic": "Business Travel Authorization",
+        "why": "no verifiable evidence"
+      },
+      {
+        "topic": "Salary Bands",
+        "why": "Information about salary band structures, job grades, and compensation ranges is not present in the provided excerpts."
+      },
+      {
+        "topic": "Annual Bonus Scheme",
+        "why": "eligibility criteria for the bonus, performance metrics used, payout timing, typical bonus percentages"
+      }
+    ],
+    "summary": "7/10 must-answer topics grounded in the documents; 3 flagged as unsupported."
+  }
+}

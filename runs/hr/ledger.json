@@ -1,0 +1,130 @@
+{
+  "total_calls": 124,
+  "cached_calls": 124,
+  "cached_tokens_original": 0,
+  "by_role_model": {
+    "factory": {
+      "openai/gpt-oss-120b": 32
+    },
+    "judge": {
+      "qwen/qwen3.8-27b": 46,
+      "cerebras:qwen-3.8-27b": 1
+    },
+    "agent": {
+      "openai/gpt-oss-120b": 32,
+      "openai/gpt-oss-20b": 11,
+      "cerebras:gpt-oss-120b": 2
+    }
+  },
+  "total_tokens": 0,
+  "elapsed_seconds": 1.2,
+  "budget": {
+    "max_total_tokens": 3000000,
+    "max_seconds": 7200
+  },
+  "by_stage": {
+    "intake.inventory:cached": {
+      "calls": 3,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "intake.questions:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "intake.requirements:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "groundability:cached": {
+      "calls": 10,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "generator.tools:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.single:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.cross:cached": {
+      "calls": 7,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.ambiguous:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.refusal:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.label_check:cached": {
+      "calls": 9,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "judge.canary:cached": {
+      "calls": 9,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "generator.prompt:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.tournament.terse-strict:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "judge:cached": {
+      "calls": 29,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.tournament.warm-explanatory:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.tournament.step-by-step-checklist:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.iter0:cached": {
+      "calls": 27,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    }
+  },
+  "by_model": {}
+}

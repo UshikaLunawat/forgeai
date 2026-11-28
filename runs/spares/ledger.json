@@ -1,0 +1,200 @@
+{
+  "total_calls": 294,
+  "cached_calls": 145,
+  "cached_tokens_original": 1766,
+  "by_role_model": {
+    "factory": {
+      "openai/gpt-oss-120b": 34,
+      "cerebras:gpt-oss-120b": 4
+    },
+    "judge": {
+      "qwen/qwen3.8-27b": 20,
+      "cerebras:qwen-3.8-27b": 94
+    },
+    "agent": {
+      "openai/gpt-oss-20b": 7,
+      "cerebras:gpt-oss-120b": 133,
+      "openai/gpt-oss-120b": 2
+    }
+  },
+  "total_tokens": 450982,
+  "elapsed_seconds": 1188.5,
+  "budget": {
+    "max_total_tokens": 3000000,
+    "max_seconds": 7200
+  },
+  "by_stage": {
+    "intake.inventory:cached": {
+      "calls": 3,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "intake.questions:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "intake.requirements:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "groundability:cached": {
+      "calls": 9,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "generator.tools:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.single:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.cross:cached": {
+      "calls": 7,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.ambiguous:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.refusal:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.label_check:cached": {
+      "calls": 9,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "evalgen.tool:cached": {
+      "calls": 3,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "judge.canary:cached": {
+      "calls": 9,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "generator.prompt:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.tournament.terse-strict:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "judge:cached": {
+      "calls": 44,
+      "tokens_in": 1552,
+      "tokens_out": 214,
+      "seconds": 0.0
+    },
+    "agent.tournament.warm-explanatory:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.tournament.step-by-step-checklist:cached": {
+      "calls": 6,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.iter0:cached": {
+      "calls": 30,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "judge": {
+      "calls": 52,
+      "tokens_in": 75328,
+      "tokens_out": 84479,
+      "seconds": 135.41
+    },
+    "optimizer.rule": {
+      "calls": 3,
+      "tokens_in": 3822,
+      "tokens_out": 437,
+      "seconds": 1.7
+    },
+    "optimizer.rule:cached": {
+      "calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.0
+    },
+    "agent.iter1:fallback": {
+      "calls": 31,
+      "tokens_in": 88852,
+      "tokens_out": 3896,
+      "seconds": 1029.76
+    },
+    "agent.iter2:fallback": {
+      "calls": 32,
+      "tokens_in": 95363,
+      "tokens_out": 4589,
+      "seconds": 1108.37
+    },
+    "agent.iter3:fallback": {
+      "calls": 30,
+      "tokens_in": 87652,
+      "tokens_out": 3741,
+      "seconds": 944.36
+    },
+    "agent.iter3": {
+      "calls": 1,
+      "tokens_in": 2719,
+      "tokens_out": 104,
+      "seconds": 0.51
+    }
+  },
+  "by_model": {
+    "cerebras:qwen-3.8-27b": {
+      "calls": 52,
+      "tokens": 159807,
+      "fallback_calls": 0
+    },
+    "cerebras:gpt-oss-120b": {
+      "calls": 95,
+      "tokens": 285412,
+      "fallback_calls": 92
+    },
+    "openai/gpt-oss-120b": {
+      "calls": 1,
+      "tokens": 2940,
+      "fallback_calls": 1
+    },
+    "openai/gpt-oss-20b": {
+      "calls": 1,
+      "tokens": 2823,
+      "fallback_calls": 0
+    }
+  }
+}

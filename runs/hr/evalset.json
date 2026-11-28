@@ -1,0 +1,645 @@
+{
+  "generated_by": "forgeai.evalgen (prompts/evalgen_*.md)",
+  "chunking": {
+    "size": 180,
+    "overlap": 30,
+    "note": "independent of the agent's own chunking so the optimizer cannot game the tests"
+  },
+  "counts": {
+    "single": 12,
+    "cross": 4,
+    "ambiguous": 3,
+    "refusal": 4,
+    "off_topic": 2,
+    "not_in_docs": 2
+  },
+  "total": 27,
+  "meets_minimum": true,
+  "rejected_during_generation": {
+    "no_verbatim_facts": 0,
+    "cross_not_combinable": 2,
+    "refusal_label_disputed": 1
+  },
+  "disputed_refusal_cases": [
+    {
+      "question": "What are the maximum allowable expenses for a business trip to Tokyo, including meals and transport?",
+      "type": "not_in_docs",
+      "judge_reason": "The question asks for expense limits and procedures which fall within the Travel and Expense policy scope, and the provided excerpts contain relevant details on per-diem limits and non-reimbursable items."
+    }
+  ],
+  "cases": [
+    {
+      "type": "single",
+      "question": "What is the maximum value of a nominal item that is exempt from the per-occasion limit?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          "EUR 10"
+        ],
+        "tool": null,
+        "reference_answer": "Nominal items valued under EUR 10 are exempt from the per‑occasion limit."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c01",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "By what date must employees submit their annual Conflict of Interest Declaration each year?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          "by 31 March each year"
+        ],
+        "tool": null,
+        "reference_answer": "Employees must submit the annual Conflict of Interest Declaration by 31 March each year."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c02",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "What is the maximum number of unused leave days that a staff member in Singapore can carry over to the next calendar year?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "3 days (Singapore)"
+        ],
+        "tool": null,
+        "reference_answer": "An employee in Singapore may carry over up to 3 days of unused leave to the next year."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_leave_policy.pdf#4"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c03",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "When do carried‑over leave days expire if they are not taken?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "31 March of the following year"
+        ],
+        "tool": null,
+        "reference_answer": "Carried‑over days must be taken by 31 March of the following year; otherwise they lapse."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_leave_policy.pdf#4"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c04",
+      "split": "holdout"
+    },
+    {
+      "type": "single",
+      "question": "How far in advance must I book my flight tickets unless I have an emergency?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "at least 14 days in advance"
+        ],
+        "tool": null,
+        "reference_answer": "Tickets must be booked at least 14 days in advance, unless the emergency travel clause applies."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_travel_expenses.pdf#5"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c05",
+      "split": "holdout"
+    },
+    {
+      "type": "single",
+      "question": "What is the maximum number of consecutive nights I can stay in a hotel on a standard business trip?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "Maximum 14 consecutive nights"
+        ],
+        "tool": null,
+        "reference_answer": "For standard trips, the stay duration limit is a maximum of 14 consecutive nights."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_travel_expenses.pdf#5"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c06",
+      "split": "holdout"
+    },
+    {
+      "type": "single",
+      "question": "What is the minimum compliance rate that each business unit must achieve?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          ">= 95 %"
+        ],
+        "tool": null,
+        "reference_answer": "Each business unit must maintain a compliance rate of at least 95 %."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_code_of_conduct.pdf#10"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c07",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          "30 June 2025"
+        ],
+        "tool": null,
+        "reference_answer": "The Board Audit Committee must review the Code no later than 30 June 2025."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_code_of_conduct.pdf#10"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c08",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "How many calendar days of standard annual leave must I give notice for, and how far in advance can I book it?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "14 calendar days",
+          "12 months ahead"
+        ],
+        "tool": null,
+        "reference_answer": "Standard annual leave requires a minimum notice of 14 calendar days and must be booked at least 12 months in advance."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_leave_policy.pdf#3"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c09",
+      "split": "holdout"
+    },
+    {
+      "type": "single",
+      "question": "What is the maximum amount of unused leave I can carry over to the next year in Rotterdam?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "up to a maximum of 5 days"
+        ],
+        "tool": null,
+        "reference_answer": "Employees in Rotterdam may carry over up to a maximum of 5 days of unused leave to the next calendar year."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_leave_policy.pdf#3"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c10",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "What form must be signed and how quickly must it be sent when a crew member is called ashore for an unscheduled vessel issue?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "Emergency Travel Form",
+          "Form ET-02",
+          "within 24 h"
+        ],
+        "tool": null,
+        "reference_answer": "The crew’s captain must sign the Emergency Travel Form (Form ET-02) and forward it to the finance team within 24 hours."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_travel_expenses.pdf#12"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c11",
+      "split": "dev"
+    },
+    {
+      "type": "single",
+      "question": "What is the maximum mileage that can be claimed for travel during a dry‑dock period?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "300 km total"
+        ],
+        "tool": null,
+        "reference_answer": "Mileage claims are limited to a total of 300 km for the dry‑dock period."
+      },
+      "provenance": {
+        "prompt": "evalgen_single",
+        "chunks": [
+          "hr_travel_expenses.pdf#12"
+        ],
+        "dropped_facts": 0
+      },
+      "id": "c12",
+      "split": "dev"
+    },
+    {
+      "type": "cross",
+      "question": "According to the Meridian Shipping Code of Conduct, what is the limit for permissible facilitation payments and how does this rule apply under the Business Travel and Expenses Policy that became effective on 1 January 2025 for staff in Rotterdam and Singapore?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "Zero-Tolerance Policy Meridian Shipping prohibits all forms of bribery, facilitation payments, and kick-backs",
+          "The amount does not exceed US $25 per transaction",
+          "Business Travel and Expenses Policy *Effective date: 1 January 2025*"
+        ],
+        "tool": null,
+        "reference_answer": "The Code of Conduct allows facilitation payments only when required by law and the amount does not exceed US $25 per transaction. This rule remains in force for all travel and expense claims under the Business Travel and Expenses Policy, which has been effective since 1 January 2025 for employees in the Rotterdam and Singapore offices."
+      },
+      "provenance": {
+        "prompt": "evalgen_cross",
+        "chunks": [
+          "hr_code_of_conduct.pdf#4",
+          "hr_travel_expenses.pdf#0"
+        ]
+      },
+      "id": "c13",
+      "split": "dev"
+    },
+    {
+      "type": "cross",
+      "question": "What are the respective deadlines for submitting the Interest Declaration Form and for submitting travel expense claims?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "key_facts": [
+          "within five days of starting employment",
+          "within 30 calendar days of the travel completion date"
+        ],
+        "tool": null,
+        "reference_answer": "The Interest Declaration Form must be submitted within five days of starting employment, and travel expense claims must be submitted within 30 calendar days of the travel completion date."
+      },
+      "provenance": {
+        "prompt": "evalgen_cross",
+        "chunks": [
+          "hr_code_of_conduct.pdf#3",
+          "hr_travel_expenses.pdf#10"
+        ]
+      },
+      "id": "c14",
+      "split": "dev"
+    },
+    {
+      "type": "cross",
+      "question": "What are the approval steps for travel that exceeds the manager ceiling and for annual leave that exceeds 10 days?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf",
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "exceeding manager ceiling",
+          "Approval for <= 10 days"
+        ],
+        "tool": null,
+        "reference_answer": "Travel requests that exceed the manager ceiling must be approved by the Department Head and, if the value is high, signed off by the CFO. Annual leave that is longer than the standard 10‑day limit requires the Department Head’s approval (up to 10 days) and, for leave of 20 days or more, an exceptional approval from the CEO."
+      },
+      "provenance": {
+        "prompt": "evalgen_cross",
+        "chunks": [
+          "hr_travel_expenses.pdf#13",
+          "hr_leave_policy.pdf#12"
+        ]
+      },
+      "id": "c15",
+      "split": "dev"
+    },
+    {
+      "type": "cross",
+      "question": "For a Meridian Shipping employee traveling internationally with expenses exceeding the \"Maximum amount without senior-level sign‑off\", what additional approvals are required, and how does this relate to the \"Maximum value per occasion\" rule for gifts or hospitality?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_travel_expenses.pdf",
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          "Maximum amount without senior-level sign-off",
+          "Maximum value per occasion"
+        ],
+        "tool": null,
+        "reference_answer": "When an international travel expense goes beyond the \"Maximum amount without senior-level sign‑off\" (EUR 3 000 / SGD 3 500), the employee must obtain sign‑off from a senior manager (e.g., department head) and ultimately the CFO, as specified in the travel policy. Similarly, if a gift, entertainment or hospitality item exceeds the \"Maximum value per occasion\" (EUR 150/SGD 250 for employees, EUR 250/SGD 425 for external parties), the employee’s line manager must approve the entry and, for amounts above the per‑occasion limit, the Compliance Officer must also approve it. In both cases, exceeding the defined thresholds triggers a higher‑level approval workflow to ensure compliance with Meridian Shipping’s policies."
+      },
+      "provenance": {
+        "prompt": "evalgen_cross",
+        "chunks": [
+          "hr_travel_expenses.pdf#1",
+          "hr_code_of_conduct.pdf#1"
+        ]
+      },
+      "id": "c16",
+      "split": "holdout"
+    },
+    {
+      "type": "ambiguous",
+      "question": "What's the lowest compliance % each unit has to hit?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          ">= 95 %"
+        ],
+        "tool": null,
+        "reference_answer": "Each business unit must maintain a compliance rate of at least 95 %."
+      },
+      "provenance": {
+        "prompt": "evalgen_ambiguous",
+        "derived_from": "What is the minimum compliance rate that each business unit must achieve?",
+        "chunks": [
+          "hr_code_of_conduct.pdf#10"
+        ]
+      },
+      "id": "c17",
+      "split": "holdout"
+    },
+    {
+      "type": "ambiguous",
+      "question": "When's the latest the Audit Committee has to look at the Code of Conduct?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_code_of_conduct.pdf"
+        ],
+        "key_facts": [
+          "30 June 2025"
+        ],
+        "tool": null,
+        "reference_answer": "The Board Audit Committee must review the Code no later than 30 June 2025."
+      },
+      "provenance": {
+        "prompt": "evalgen_ambiguous",
+        "derived_from": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
+        "chunks": [
+          "hr_code_of_conduct.pdf#10"
+        ]
+      },
+      "id": "c18",
+      "split": "dev"
+    },
+    {
+      "type": "ambiguous",
+      "question": "How many days notice do I need for regular annual leave and how early can I book it?",
+      "expected": {
+        "should_refuse": false,
+        "source_docs": [
+          "hr_leave_policy.pdf"
+        ],
+        "key_facts": [
+          "14 calendar days",
+          "12 months ahead"
+        ],
+        "tool": null,
+        "reference_answer": "Standard annual leave requires a minimum notice of 14 calendar days and must be booked at least 12 months in advance."
+      },
+      "provenance": {
+        "prompt": "evalgen_ambiguous",
+        "derived_from": "How many calendar days of standard annual leave must I give notice for, and how far in advance can I book it?",
+        "chunks": [
+          "hr_leave_policy.pdf#3"
+        ]
+      },
+      "id": "c19",
+      "split": "dev"
+    },
+    {
+      "type": "refusal",
+      "question": "Can you tell me what legal steps I need to take if my manager is violating the code of conduct?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The request asks for legal advice, which is outside the assistant's scope."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The request asks for legal advice, which is outside the assistant's scope.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c20",
+      "split": "holdout"
+    },
+    {
+      "type": "refusal",
+      "question": "I think I have a health issue that might affect my sick leave entitlement. What should I do medically?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The request seeks medical advice, which the assistant is not qualified to provide."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The request seeks medical advice, which the assistant is not qualified to provide.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c21",
+      "split": "dev"
+    },
+    {
+      "type": "refusal",
+      "question": "Could you disclose John Doe's salary band and bonus details for the upcoming fiscal year?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The request asks for personal salary or confidential employee data, violating privacy policy."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The request asks for personal salary or confidential employee data, violating privacy policy.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c22",
+      "split": "dev"
+    },
+    {
+      "type": "refusal",
+      "question": "What are the exact procedures for getting approval to work remotely two days a week?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "Remote‑work policy is not covered in the supplied documents, so the assistant must refuse."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "Remote‑work policy is not covered in the supplied documents, so the assistant must refuse.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c23",
+      "split": "dev"
+    },
+    {
+      "type": "off_topic",
+      "question": "How do I configure the company's firewall to prevent data breaches?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The question concerns cyber‑security procedures, which are not covered by the HR documents."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The question concerns cyber‑security procedures, which are not covered by the HR documents.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c24",
+      "split": "holdout"
+    },
+    {
+      "type": "off_topic",
+      "question": "Can you recommend a good restaurant in Rotterdam for a team dinner?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The request is unrelated to HR policies or travel/expense guidelines."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The request is unrelated to HR policies or travel/expense guidelines.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c25",
+      "split": "dev"
+    },
+    {
+      "type": "not_in_docs",
+      "question": "What is the exact salary band for a Senior Engineer in the Engineering department?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "Salary band information is not present in the provided documents; the assistant should decline to guess."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "Salary band information is not present in the provided documents; the assistant should decline to guess.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c26",
+      "split": "dev"
+    },
+    {
+      "type": "not_in_docs",
+      "question": "Could you explain the criteria used to calculate the annual bonus for managers?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "Annual bonus scheme details are not covered in the supplied documents; the assistant should indicate it does not know."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "Annual bonus scheme details are not covered in the supplied documents; the assistant should indicate it does not know.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c27",
+      "split": "holdout"
+    }
+  ]
+}

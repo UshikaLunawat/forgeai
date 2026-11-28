@@ -1,0 +1,57 @@
+[
+  {
+    "iteration": 0,
+    "scorecard": {
+      "cases": 27,
+      "pass_rate": 0.926,
+      "dev_pass_rate": 1.0,
+      "holdout_pass_rate": 0.778,
+      "by_type": {
+        "single": {
+          "cases": 12,
+          "passed": 12,
+          "pass_rate": 1.0
+        },
+        "cross": {
+          "cases": 4,
+          "passed": 3,
+          "pass_rate": 0.75
+        },
+        "ambiguous": {
+          "cases": 3,
+          "passed": 3,
+          "pass_rate": 1.0
+        },
+        "refusal": {
+          "cases": 4,
+          "passed": 3,
+          "pass_rate": 0.75
+        },
+        "off_topic": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "not_in_docs": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        }
+      },
+      "failure_categories": {
+        "prompt_defect": 1,
+        "wrong_refusal": 1
+      },
+      "answerable_fact_recall": 0.956,
+      "hallucination_cases": 0,
+      "refusal_accuracy": 0.875,
+      "over_refusal_rate": 0.0,
+      "retrieval_hit_rate": 1.0,
+      "contract_valid_rate": 1.0,
+      "judge_errors": 0,
+      "tools_attached": []
+    },
+    "accepted": true,
+    "note": "baseline (tournament winner)"
+  }
+]
