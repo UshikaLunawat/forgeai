@@ -277,6 +277,29 @@ def _tool_cases(llm: LLM, tools: list[str], chunks: list[Chunk], docs: list[Docu
     return cases[:n]
 
 
+LIVE_TOOL_QUESTIONS = {
+    # Live-data tools have no fixed expected answer; these cases check the agent USES the tool
+    # (judge: expected tool called, no unsupported claims against the tool result).
+    "weather": ["What's the weather forecast for Rotterdam for the next couple of days?", "Is it going to be windy in Singapore tomorrow?"],
+    "current_date": ["What is today's date?", "How many days are left until 2027-01-01?"],
+}
+
+
+def _live_tool_cases(tools: list[str]) -> list[dict]:
+    cases = []
+    for tool in tools:
+        for q in LIVE_TOOL_QUESTIONS.get(tool, []):
+            cases.append(
+                {
+                    "type": "tool",
+                    "question": q,
+                    "expected": {"should_refuse": False, "source_docs": [], "key_facts": [], "tool": tool, "reference_answer": f"answer from the {tool} tool result"},
+                    "provenance": {"prompt": "evalgen.LIVE_TOOL_QUESTIONS (templated: live data has no fixed answer)"},
+                }
+            )
+    return cases
+
+
 def _fmt_number(v: float) -> str:
     if abs(v - round(v)) < 1e-9:
         return str(int(round(v)))
@@ -352,6 +375,7 @@ def generate_evalset(llm: LLM, req: dict, docs: list[Document], inventory: dict,
     refusals, label_drops = _check_refusal_labels(llm, req, refusals, chunks)
     rejected["refusal_label_disputed"] = len(label_drops)
     tool_cases = _safe(lambda: _tool_cases(llm, tools, chunks, docs, rng, n_tool), [])
+    tool_cases += _live_tool_cases(tools)
 
     cases = _dedupe(single + cross + ambiguous + refusals + tool_cases)
     # Top-up: small corpora run out of fresh chunks - re-use chunks, asking for different details.

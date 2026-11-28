@@ -101,6 +101,13 @@ def select_tools(llm: LLM, req: dict, docs: list[Document]) -> dict:
         prop = proposals.get(name, {"attach": False, "justification": "model gave no decision"})
         pre_ok, pre_why = spec.precondition(docs)
         hits = signal_hits(spec, need_text)
+        if name == "csv_lookup":
+            # Data evidence beats keywords: if the guard answered a must-answer topic from table rows,
+            # exact row lookup is a real need whatever words the brief happens to use.
+            table_ids = {d.id for d in docs if d.table is not None}
+            for t in req.get("groundability", {}).get("topics", []):
+                if t.get("verdict") in ("supported", "partial") and any(r.split("#")[0] in table_ids for r in t.get("retrieved", [])[:3]):
+                    hits.append(f"topic '{t['topic']}' is answered from table rows")
         if prop.get("attach") and pre_ok and hits:
             attached.append({"name": name, "justification": prop.get("justification", ""), "gate": {"precondition": pre_why, "need_signals": hits}})
         else:

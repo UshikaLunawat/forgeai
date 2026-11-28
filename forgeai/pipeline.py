@@ -105,7 +105,7 @@ def build(
 
             status["stage"] = "groundability"
             log("[3/9] Groundability guard")
-            req = groundability.apply_guard(llm, req, chunk_corpus(docs, 180, 30))
+            req = groundability.apply_guard(llm, req, chunk_corpus(docs, 180, 30), docs)
             log(f"  {req['groundability']['summary']}")
             write_json(run / "requirements.json", req)
             (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
@@ -120,6 +120,11 @@ def build(
         log("[4/9] Selecting tools")
         tools = generator.select_tools(llm, req, docs)
         log(f"  attached: {[t['name'] for t in tools['attached']] or 'none'}; rejected: {[t['name'] for t in tools['rejected']]}")
+        # Topics the documents can't answer but a tool could: keep them only if that tool was attached.
+        req = groundability.finalize_tool_topics(req, [t["name"] for t in tools["attached"]])
+        log(f"  groundability after tool selection: {req['groundability']['summary']}")
+        write_json(run / "requirements.json", req)
+        (run / "requirements.md").write_text(intake.render_requirements_md(req), encoding="utf-8")
 
         status["stage"] = "evalgen"
         log("[5/9] Generating the eval set from the documents")

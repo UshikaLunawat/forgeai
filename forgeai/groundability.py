@@ -68,13 +68,31 @@ def check_topic(llm: LLM, index: BM25Index, topic: dict, k: int = 6) -> dict:
     }
 
 
-def apply_guard(llm: LLM, requirements: dict, chunks: list[Chunk]) -> dict:
+def tool_candidates(topic: dict, docs) -> list[str]:
+    """Registry tools that could serve this topic instead of the documents (need signal in the topic
+    text + the tool's precondition holds), e.g. 'weather forecast for next port' -> weather."""
+    from forgeai.tools import REGISTRY, signal_hits
+
+    text = f"{topic['topic']} {topic.get('description', '')}"
+    return [n for n, spec in REGISTRY.items() if n != "csv_lookup" and signal_hits(spec, text) and spec.precondition(docs or [])[0]]
+
+
+def apply_guard(llm: LLM, requirements: dict, chunks: list[Chunk], docs=None) -> dict:
     index = BM25Index(chunks)
     with ThreadPoolExecutor(max_workers=max(1, llm.cfg.get("concurrency", 2))) as ex:
         results = list(ex.map(lambda t: check_topic(llm, index, t), requirements["must_answer"]))
 
     flagged, kept = [], []
     for topic, res in zip(requirements["must_answer"], results):
+        cands = tool_candidates(topic, docs) if res["verdict"] == "unsupported" else []
+        if cands:
+            # Not in the documents, but a registry tool could serve it: decided after tool selection
+            # (finalize_tool_topics) instead of being turned into a refusal rule now.
+            res["verdict"] = "pending_tool"
+            res["tool_candidates"] = cands
+            topic["tool_candidates"] = cands
+            kept.append(topic)
+            continue
         if res["verdict"] == "unsupported":
             why = res.get("note") or res.get("missing") or "documents do not contain this information"
             flagged.append({"topic": topic["topic"], "why": why})
@@ -86,10 +104,48 @@ def apply_guard(llm: LLM, requirements: dict, chunks: list[Chunk]) -> dict:
                 topic["limits"] = res["missing"] or "documents only partly cover this; answer only what they state"
             kept.append(topic)
     requirements["must_answer"] = kept
-    total = len(results)
-    requirements["groundability"] = {
-        "topics": results,
-        "flagged": flagged,
-        "summary": f"{total - len(flagged)}/{total} must-answer topics grounded in the documents; {len(flagged)} flagged as unsupported.",
-    }
+    requirements["groundability"] = {"topics": results, "flagged": flagged}
+    _summarize(requirements)
+    return requirements
+
+
+def _summarize(requirements: dict) -> None:
+    g = requirements["groundability"]
+    total = len(g["topics"])
+    by_tool = sum(1 for t in g["topics"] if t["verdict"] == "tool")
+    pending = sum(1 for t in g["topics"] if t["verdict"] == "pending_tool")
+    s = f"{total - len(g['flagged']) - by_tool - pending}/{total} must-answer topics grounded in the documents"
+    if by_tool:
+        s += f"; {by_tool} served by an attached tool"
+    if pending:
+        s += f"; {pending} waiting on tool selection"
+    g["summary"] = s + f"; {len(g['flagged'])} flagged as unsupported."
+
+
+def finalize_tool_topics(requirements: dict, attached: list[str]) -> dict:
+    """After tool selection: topics the documents can't answer are kept if an attached tool serves
+    them, otherwise flagged and turned into decline rules (same as any unsupported topic)."""
+    g = requirements.get("groundability")
+    if not g:
+        return requirements
+    kept = []
+    for topic in requirements["must_answer"]:
+        cands = topic.get("tool_candidates")
+        if not cands:
+            kept.append(topic)
+            continue
+        res = next((t for t in g["topics"] if t["topic"] == topic["topic"]), {})
+        served = [c for c in cands if c in attached]
+        if served:
+            topic["served_by_tool"] = served[0]
+            topic["limits"] = f"answer with the {served[0]} tool, not the documents"
+            res["verdict"], res["note"] = "tool", f"not in the documents; served by the attached {served[0]} tool"
+            kept.append(topic)
+        else:
+            why = f"not in the documents and no attached tool serves it (candidates: {', '.join(cands)})"
+            res["verdict"], res["note"] = "unsupported", why
+            g["flagged"].append({"topic": topic["topic"], "why": why})
+            requirements["must_refuse"].append({"topic": topic["topic"], "reason": "Requested in the brief but NOT covered by the documents or any attached tool (groundability guard) - decline and point to the escalation contact.", "source": "groundability"})
+    requirements["must_answer"] = kept
+    _summarize(requirements)
     return requirements
