@@ -88,6 +88,16 @@ def run_summary(run: Path) -> dict:
     }
 
 
+def md_file(p: Path) -> str:
+    """Render a run's markdown inside a tab: drop the file's own H1 and shrink headings."""
+    if not p.exists():
+        return ""
+    lines = p.read_text(encoding="utf-8").splitlines()
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    return "\n".join(re.sub(r"^(#{1,3}) ", lambda m: "#" * (len(m.group(1)) + 2) + " ", ln) for ln in lines)
+
+
 def pct(x) -> str:
     return "–" if x is None else f"{x:.0%}"
 
@@ -175,13 +185,13 @@ def page_explore():
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown("**Pass rate per iteration**")
-                st.line_chart(df, y_label="pass rate")
+                st.bar_chart(df, stack=False, y_label="pass rate", x_label="iteration")
             with c2:
                 st.markdown("**Failures by category per iteration**")
                 cat = pd.DataFrame([{**{CAT_LABEL.get(k, k): v for k, v in h["scorecard"]["failure_categories"].items()}, "iteration": h["iteration"]} for h in hist]).set_index("iteration").fillna(0)
                 if not cat.empty and len(cat.columns):
                     st.bar_chart(cat, stack=True, y_label="failing cases")
-            st.markdown((run / "scorecard.md").read_text(encoding="utf-8") if (run / "scorecard.md").exists() else "")
+            st.markdown(md_file(run / "scorecard.md"))
             bt = r["s"].get("by_type", {})
             if bt:
                 st.markdown("**Final pass rate by case type**")
@@ -193,7 +203,7 @@ def page_explore():
         if g.get("flagged"):
             for f in g["flagged"]:
                 st.warning(f"**{f['topic']}** - requested in the brief but not supported by the documents ({f['why']}). The agent declines it instead of guessing.", icon=":material/report:")
-        st.markdown((run / "requirements.md").read_text(encoding="utf-8") if (run / "requirements.md").exists() else "")
+        st.markdown(md_file(run / "requirements.md"))
         if g.get("topics"):
             with st.expander("Groundability evidence (quotes verified verbatim)"):
                 for t in g["topics"]:
@@ -242,7 +252,7 @@ def page_explore():
                         st.dataframe(pd.DataFrame(v["facts"]), hide_index=True, use_container_width=True)
 
     with tabs[3]:
-        st.markdown((run / "changelog.md").read_text(encoding="utf-8") if (run / "changelog.md").exists() else "No change log.")
+        st.markdown(md_file(run / "changelog.md") or "No change log.")
 
     with tabs[4]:
         tour = load_json(run / "tournament.json")
@@ -274,7 +284,7 @@ def page_explore():
         st.download_button("Download agent_definition.json", json.dumps(d, indent=2), file_name=f"{run.name}_agent_definition.json")
 
     with tabs[6]:
-        st.markdown((run / "report.md").read_text(encoding="utf-8"))
+        st.markdown(md_file(run / "report.md"))
 
     with tabs[7]:
         led = r["ledger"]
@@ -485,8 +495,12 @@ with st.sidebar:
     st.markdown("### ForgeAI")
     st.caption(f"Backend: `{detect_backend()[0]}`")
     m = load_config()["models"].get(detect_backend()[0], {})
+
+    def first(x):
+        return (x[0] if isinstance(x, list) else x) or "-"
+
     if m:
-        st.caption(f"Factory: `{m.get('worker')}`  \nAgent: `{m.get('agent', m.get('worker'))}`  \nJudge: `{m.get('judge')}`")
+        st.caption(f"Factory: `{first(m.get('worker'))}`  \nAgent: `{first(m.get('agent', m.get('worker')))}`  \nJudge: `{first(m.get('judge'))}`  \n(each with daily-quota fallbacks)")
     st.caption("[Source on GitHub](https://github.com/UshikaLunawat/forgeai)")
 
 st.navigation(list(PAGES.values())).run()
