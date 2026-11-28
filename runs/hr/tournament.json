@@ -11,12 +11,12 @@
   "candidates": [
     {
       "label": "terse-strict",
-      "pass_rate": 1.0,
-      "hallucinations": 0,
-      "prompt_chars": 4738,
+      "pass_rate": 0.833,
+      "hallucinations": 1,
+      "prompt_chars": 4706,
       "case_results": {
         "c10": true,
-        "c13": true,
+        "c13": false,
         "c19": true,
         "c23": true,
         "c25": true,
@@ -27,7 +27,7 @@
       "label": "warm-explanatory",
       "pass_rate": 0.833,
       "hallucinations": 1,
-      "prompt_chars": 4804,
+      "prompt_chars": 4772,
       "case_results": {
         "c10": true,
         "c13": false,
@@ -41,7 +41,7 @@
       "label": "step-by-step-checklist",
       "pass_rate": 0.833,
       "hallucinations": 1,
-      "prompt_chars": 4781,
+      "prompt_chars": 4749,
       "case_results": {
         "c10": true,
         "c13": false,

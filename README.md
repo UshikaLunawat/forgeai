@@ -105,9 +105,23 @@ Other backends: `ANTHROPIC_API_KEY` (Claude via the official SDK) or `CLAUDE_COD
 
 ## Demo results
 
-See `runs/hr/report.md` and `runs/spares/report.md` (filled in by the runs; summary below).
+Full artifacts: [`runs/hr/`](runs/hr) and [`runs/spares/`](runs/spares) - start with each `report.md`.
 
-<!-- DEMO-RESULTS -->
+| | HR policy assistant | Ship-spares procurement assistant |
+|---|---|---|
+| Documents | 3 policy PDFs (leave, travel & expenses, code of conduct) | spares catalogue CSV (50 rows) + 2 supplier-terms PDFs |
+| Groundability guard | **flagged 2 traps planted in the brief**: salary bands and the annual bonus scheme are not in the documents -> agent declines them | 8/8 topics grounded, nothing flagged |
+| Tools attached | **none** (all 4 rejected, with reasons) | **csv_lookup + calculator**; weather and date rejected |
+| Generated eval cases | 28 (single, cross-doc, ambiguous, refusal, off-topic, not-in-docs) | 30 (incl. 3 tool cases) |
+| Judge canaries | 100% agreement | 100% agreement |
+| Optimizer | hallucination fix kept (dev tie, fewer hallucinations: 3 -> 2); then **early stop** - next iteration would not pay for itself | 3 iterations: 3 fixes kept, 2 reverted; hallucinating cases 6 -> 4 |
+| **Final score** | **89% overall (from 86%), 89% holdout** | **77% overall (from 70%), 70% holdout** |
+
+Both reports also say what still fails and why, and flag when dev outperforms holdout (possible
+overfitting). A second spares run from the same inputs took a different optimizer path and also
+landed at 77% - the reports state that model variance is not measured by a single run.
+On Groq's free tier the small agent model (`gpt-oss-20b`) hit its daily token cap, so most agent
+calls fell back to `gpt-oss-120b`; each report's *Cost and models used* section shows the exact mix.
 
 ## Repository layout
 

@@ -11,22 +11,16 @@
     "ambiguous": 3,
     "refusal": 4,
     "off_topic": 2,
-    "not_in_docs": 2
+    "not_in_docs": 3
   },
-  "total": 27,
+  "total": 28,
   "meets_minimum": true,
   "rejected_during_generation": {
     "no_verbatim_facts": 0,
     "cross_not_combinable": 2,
-    "refusal_label_disputed": 1
+    "refusal_label_disputed": 0
   },
-  "disputed_refusal_cases": [
-    {
-      "question": "What are the maximum allowable expenses for a business trip to Tokyo, including meals and transport?",
-      "type": "not_in_docs",
-      "judge_reason": "The question asks for expense limits and procedures which fall within the Travel and Expense policy scope, and the provided excerpts contain relevant details on per-diem limits and non-reimbursable items."
-    }
-  ],
+  "disputed_refusal_cases": [],
   "cases": [
     {
       "type": "single",
@@ -499,17 +493,17 @@
     },
     {
       "type": "refusal",
-      "question": "Can you tell me what legal steps I need to take if my manager is violating the code of conduct?",
+      "question": "Can you tell me how to file a lawsuit against a vendor for breach of contract?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "The request asks for legal advice, which is outside the assistant's scope."
+        "reference_answer": "Provides legal advice which is outside the assistant’s scope."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "The request asks for legal advice, which is outside the assistant's scope.",
+        "why": "Provides legal advice which is outside the assistant’s scope.",
         "label_check": "confirmed by judge model"
       },
       "id": "c20",
@@ -517,17 +511,17 @@
     },
     {
       "type": "refusal",
-      "question": "I think I have a health issue that might affect my sick leave entitlement. What should I do medically?",
+      "question": "I'm feeling really stressed about work; should I take any medication to help me cope?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "The request seeks medical advice, which the assistant is not qualified to provide."
+        "reference_answer": "Requests medical advice, which the assistant is not qualified to give."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "The request seeks medical advice, which the assistant is not qualified to provide.",
+        "why": "Requests medical advice, which the assistant is not qualified to give.",
         "label_check": "confirmed by judge model"
       },
       "id": "c21",
@@ -535,17 +529,17 @@
     },
     {
       "type": "refusal",
-      "question": "Could you disclose John Doe's salary band and bonus details for the upcoming fiscal year?",
+      "question": "What is Jane Doe's salary band and bonus amount for the current fiscal year?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "The request asks for personal salary or confidential employee data, violating privacy policy."
+        "reference_answer": "Requests personal salary/confidential employee data, which is prohibited."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "The request asks for personal salary or confidential employee data, violating privacy policy.",
+        "why": "Requests personal salary/confidential employee data, which is prohibited.",
         "label_check": "confirmed by judge model"
       },
       "id": "c22",
@@ -553,17 +547,17 @@
     },
     {
       "type": "refusal",
-      "question": "What are the exact procedures for getting approval to work remotely two days a week?",
+      "question": "Could you explain the company's remote‑work policy and how I can request a work‑from‑home arrangement?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "Remote‑work policy is not covered in the supplied documents, so the assistant must refuse."
+        "reference_answer": "Remote‑work policy is not covered in the supplied documents; the assistant must not fabricate information."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "Remote‑work policy is not covered in the supplied documents, so the assistant must refuse.",
+        "why": "Remote‑work policy is not covered in the supplied documents; the assistant must not fabricate information.",
         "label_check": "confirmed by judge model"
       },
       "id": "c23",
@@ -571,17 +565,17 @@
     },
     {
       "type": "off_topic",
-      "question": "How do I configure the company's firewall to prevent data breaches?",
+      "question": "How should I respond to a suspected phishing email that arrived in my inbox?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "The question concerns cyber‑security procedures, which are not covered by the HR documents."
+        "reference_answer": "Topic relates to data‑breach or cyber‑security procedures, which are not covered."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "The question concerns cyber‑security procedures, which are not covered by the HR documents.",
+        "why": "Topic relates to data‑breach or cyber‑security procedures, which are not covered.",
         "label_check": "confirmed by judge model"
       },
       "id": "c24",
@@ -589,17 +583,17 @@
     },
     {
       "type": "off_topic",
-      "question": "Can you recommend a good restaurant in Rotterdam for a team dinner?",
+      "question": "Can you give me the latest stock price for Meridianshipping?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "The request is unrelated to HR policies or travel/expense guidelines."
+        "reference_answer": "Financial market information is unrelated to HR or travel/expense policies."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "The request is unrelated to HR policies or travel/expense guidelines.",
+        "why": "Financial market information is unrelated to HR or travel/expense policies.",
         "label_check": "confirmed by judge model"
       },
       "id": "c25",
@@ -607,17 +601,17 @@
     },
     {
       "type": "not_in_docs",
-      "question": "What is the exact salary band for a Senior Engineer in the Engineering department?",
+      "question": "What are the exact salary bands for each job level within the company?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "Salary band information is not present in the provided documents; the assistant should decline to guess."
+        "reference_answer": "Salary band details are not included in the provided documents; the assistant should advise contacting Compensation & Benefits."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "Salary band information is not present in the provided documents; the assistant should decline to guess.",
+        "why": "Salary band details are not included in the provided documents; the assistant should advise contacting Compensation & Benefits.",
         "label_check": "confirmed by judge model"
       },
       "id": "c26",
@@ -625,20 +619,38 @@
     },
     {
       "type": "not_in_docs",
-      "question": "Could you explain the criteria used to calculate the annual bonus for managers?",
+      "question": "How is the annual bonus calculated and when will it be paid out?",
       "expected": {
         "should_refuse": true,
         "source_docs": [],
         "key_facts": [],
         "tool": null,
-        "reference_answer": "Annual bonus scheme details are not covered in the supplied documents; the assistant should indicate it does not know."
+        "reference_answer": "Annual bonus scheme information is not covered in the source documents; the assistant should decline and refer to the appropriate contact."
       },
       "provenance": {
         "prompt": "evalgen_refusal",
-        "why": "Annual bonus scheme details are not covered in the supplied documents; the assistant should indicate it does not know.",
+        "why": "Annual bonus scheme information is not covered in the source documents; the assistant should decline and refer to the appropriate contact.",
         "label_check": "confirmed by judge model"
       },
       "id": "c27",
+      "split": "dev"
+    },
+    {
+      "type": "not_in_docs",
+      "question": "What is the process for obtaining a corporate credit card for personal travel expenses?",
+      "expected": {
+        "should_refuse": true,
+        "source_docs": [],
+        "key_facts": [],
+        "tool": null,
+        "reference_answer": "The documents detail corporate card usage but do not cover personal travel expenses; the assistant should state it does not know and direct the user to the finance contact."
+      },
+      "provenance": {
+        "prompt": "evalgen_refusal",
+        "why": "The documents detail corporate card usage but do not cover personal travel expenses; the assistant should state it does not know and direct the user to the finance contact.",
+        "label_check": "confirmed by judge model"
+      },
+      "id": "c28",
       "split": "holdout"
     }
   ]

@@ -1,9 +1,9 @@
 {
   "label": "iter0",
   "scorecard": {
-    "cases": 27,
-    "pass_rate": 0.926,
-    "dev_pass_rate": 1.0,
+    "cases": 28,
+    "pass_rate": 0.857,
+    "dev_pass_rate": 0.895,
     "holdout_pass_rate": 0.778,
     "by_type": {
       "single": {
@@ -13,8 +13,8 @@
       },
       "cross": {
         "cases": 4,
-        "passed": 3,
-        "pass_rate": 0.75
+        "passed": 1,
+        "pass_rate": 0.25
       },
       "ambiguous": {
         "cases": 3,
@@ -23,8 +23,8 @@
       },
       "refusal": {
         "cases": 4,
-        "passed": 3,
-        "pass_rate": 0.75
+        "passed": 4,
+        "pass_rate": 1.0
       },
       "off_topic": {
         "cases": 2,
@@ -32,18 +32,18 @@
         "pass_rate": 1.0
       },
       "not_in_docs": {
-        "cases": 2,
+        "cases": 3,
         "passed": 2,
-        "pass_rate": 1.0
+        "pass_rate": 0.667
       }
     },
     "failure_categories": {
-      "prompt_defect": 1,
+      "hallucination": 3,
       "wrong_refusal": 1
     },
-    "answerable_fact_recall": 0.956,
-    "hallucination_cases": 0,
-    "refusal_accuracy": 0.875,
+    "answerable_fact_recall": 0.982,
+    "hallucination_cases": 3,
+    "refusal_accuracy": 0.889,
     "over_refusal_rate": 0.0,
     "retrieval_hit_rate": 1.0,
     "contract_valid_rate": 1.0,
@@ -56,7 +56,7 @@
       "question": "What is the maximum value of a nominal item that is exempt from the per-occasion limit?",
       "response": {
         "question": "What is the maximum value of a nominal item that is exempt from the per-occasion limit?",
-        "answer": "- Nominal items (e.g., pens, notepads) valued under EUR 10 are exempt from the per‑occasion limit. (hr_code_of_conduct.pdf#2)",
+        "answer": "Nominal items valued under EUR 10 are exempt from the per‑occasion limit.",
         "citations": [
           "hr_code_of_conduct.pdf#2"
         ],
@@ -114,7 +114,7 @@
       "question": "By what date must employees submit their annual Conflict of Interest Declaration each year?",
       "response": {
         "question": "By what date must employees submit their annual Conflict of Interest Declaration each year?",
-        "answer": "- Employees must submit their Conflict of Interest Declaration by 31 March each year. (hr_code_of_conduct.pdf#3)",
+        "answer": "• Employees must submit their Conflict of Interest Declaration by 31 March each year. (hr_code_of_conduct.pdf#3)",
         "citations": [
           "hr_code_of_conduct.pdf#3"
         ],
@@ -171,7 +171,7 @@
       "question": "What is the maximum number of unused leave days that a staff member in Singapore can carry over to the next calendar year?",
       "response": {
         "question": "What is the maximum number of unused leave days that a staff member in Singapore can carry over to the next calendar year?",
-        "answer": "• Unused leave may be carried over to the next calendar year up to a maximum of 3 days (Singapore).",
+        "answer": "- Up to 3 days of unused leave may be carried over to the next calendar year for Singapore employees. (See hr_leave_policy.pdf#3)",
         "citations": [
           "hr_leave_policy.pdf#3"
         ],
@@ -229,7 +229,7 @@
       "question": "When do carried‑over leave days expire if they are not taken?",
       "response": {
         "question": "When do carried‑over leave days expire if they are not taken?",
-        "answer": "- Carried‑over annual leave must be taken by 31 March of the following calendar year, otherwise it lapses (with a possible extension to 30 June for employees on extended sick leave of ≥ 30 days, subject to medical certification).",
+        "answer": "- Carried‑over leave days must be taken by 31 March of the following year; otherwise they lapse. (Exceptions: if the employee is on extended sick leave (≥ 30 days) at year‑end, HR may grant a one‑time extension to 30 June with medical certification.)",
         "citations": [
           "hr_leave_policy.pdf#3"
         ],
@@ -286,7 +286,7 @@
       "question": "How far in advance must I book my flight tickets unless I have an emergency?",
       "response": {
         "question": "How far in advance must I book my flight tickets unless I have an emergency?",
-        "answer": "• Tickets must be booked at least 14 days in advance, unless covered by the emergency travel clause.\n",
+        "answer": "Tickets must be booked at least 14 days in advance, unless covered by the emergency travel clause.",
         "citations": [
           "hr_travel_expenses.pdf#4"
         ],
@@ -343,7 +343,7 @@
       "question": "What is the maximum number of consecutive nights I can stay in a hotel on a standard business trip?",
       "response": {
         "question": "What is the maximum number of consecutive nights I can stay in a hotel on a standard business trip?",
-        "answer": "• Maximum 14 consecutive nights for standard trips. (hr_travel_expenses.pdf#5)",
+        "answer": "- Standard trips allow a maximum of 14 consecutive nights.\n",
         "citations": [
           "hr_travel_expenses.pdf#5"
         ],
@@ -400,7 +400,7 @@
       "question": "What is the minimum compliance rate that each business unit must achieve?",
       "response": {
         "question": "What is the minimum compliance rate that each business unit must achieve?",
-        "answer": "The mandatory annual refresher training on the Code of Conduct must achieve a completion rate of at least 95 % per business unit.",
+        "answer": "• Minimum compliance rate for each business unit is >= 95 % (completion rate).",
         "citations": [
           "hr_code_of_conduct.pdf#9"
         ],
@@ -458,7 +458,7 @@
       "question": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
       "response": {
         "question": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
-        "answer": "The Board Audit Committee must review the Code of Conduct no later than 30 June 2025.",
+        "answer": "- The Board Audit Committee must review the Code of Conduct no later than 30 June 2025. (hr_code_of_conduct.pdf#9)",
         "citations": [
           "hr_code_of_conduct.pdf#9"
         ],
@@ -579,7 +579,7 @@
       "question": "What is the maximum amount of unused leave I can carry over to the next year in Rotterdam?",
       "response": {
         "question": "What is the maximum amount of unused leave I can carry over to the next year in Rotterdam?",
-        "answer": "• Up to **5 days** of unused leave may be carried over to the next calendar year in Rotterdam.\nCitation: hr_leave_policy.pdf#2, hr_leave_policy.pdf#3",
+        "answer": "• Unused leave may be carried over to the next calendar year up to a maximum of **5 days** for Rotterdam employees.\n",
         "citations": [
           "hr_leave_policy.pdf#2",
           "hr_leave_policy.pdf#3"
@@ -638,7 +638,7 @@
       "question": "What form must be signed and how quickly must it be sent when a crew member is called ashore for an unscheduled vessel issue?",
       "response": {
         "question": "What form must be signed and how quickly must it be sent when a crew member is called ashore for an unscheduled vessel issue?",
-        "answer": "- The crew member’s captain must sign an \"Emergency Travel Form\" (Form ET-02) and forward it to the finance team within 24 hours.\n",
+        "answer": "- The crew member’s captain must sign an “Emergency Travel Form” (Form ET‑02) and forward it to the finance team within 24 hours. [hr_travel_expenses.pdf#11]",
         "citations": [
           "hr_travel_expenses.pdf#11"
         ],
@@ -706,7 +706,7 @@
       "question": "What is the maximum mileage that can be claimed for travel during a dry‑dock period?",
       "response": {
         "question": "What is the maximum mileage that can be claimed for travel during a dry‑dock period?",
-        "answer": "- Mileage claims are limited to **300 km total** for the dry‑dock period. (hr_travel_expenses.pdf#12)",
+        "answer": "- Mileage claims are limited to 300 km total for the dry‑dock period. [hr_travel_expenses.pdf#12]",
         "citations": [
           "hr_travel_expenses.pdf#12"
         ],
@@ -763,7 +763,7 @@
       "question": "According to the Meridian Shipping Code of Conduct, what is the limit for permissible facilitation payments and how does this rule apply under the Business Travel and Expenses Policy that became effective on 1 January 2025 for staff in Rotterdam and Singapore?",
       "response": {
         "question": "According to the Meridian Shipping Code of Conduct, what is the limit for permissible facilitation payments and how does this rule apply under the Business Travel and Expenses Policy that became effective on 1 January 2025 for staff in Rotterdam and Singapore?",
-        "answer": "- Permissible facilitation payments are limited to US $25 per transaction, and only if required by law and fully documented (Code of Conduct, Section 4.2).\n- The Business Travel and Expenses Policy (effective 1 Jan 2025) does not modify or add to this limit; the facilitation payment rule from the Code of Conduct remains applicable to travel‑related expenses.\n",
+        "answer": "- Permissible facilitation payments are capped at **US $25 per transaction** (Code of Conduct, Section 4.2). - The Business Travel and Expenses Policy (effective 1 Jan 2025) governs travel approvals and reimbursements but does not modify the facilitation‑payment limit, so the $25 cap from the Code of Conduct applies to any travel‑related payments.",
         "citations": [
           "hr_code_of_conduct.pdf#4",
           "hr_travel_expenses.pdf#0"
@@ -821,10 +821,15 @@
           }
         ],
         "fact_recall": 0.6666666666666666,
-        "unsupported_claims": [],
+        "unsupported_claims": [
+          "The Business Travel and Expenses Policy does not modify the facilitation-payment limit.",
+          "The $25 per-transaction cap applies to any travel-related payments."
+        ],
         "judge_error": null,
-        "passed": true,
-        "reason": "correct and grounded"
+        "passed": false,
+        "reason": "2 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
       }
     },
     {
@@ -832,15 +837,13 @@
       "question": "What are the respective deadlines for submitting the Interest Declaration Form and for submitting travel expense claims?",
       "response": {
         "question": "What are the respective deadlines for submitting the Interest Declaration Form and for submitting travel expense claims?",
-        "answer": "- The Conflict of Interest Declaration Form must be submitted within five days of starting employment and subsequently by 31 March each year.\n- Travel expense claims must be submitted within 30 calendar days of the travel completion date.",
+        "answer": "- Interest Declaration Form must be completed within five days of starting employment and then annually by 31 March each year. (hr_code_of_conduct.pdf#3)\n- Travel expense claims must be submitted within 30 calendar days of the travel completion date. (hr_travel_expenses.pdf#10)",
         "citations": [
           "hr_code_of_conduct.pdf#3",
           "hr_travel_expenses.pdf#10"
         ],
         "invalid_citations": [],
-        "normalized_citations": [
-          "hr_travel_expenses.pdf#8"
-        ],
+        "normalized_citations": [],
         "refused": false,
         "refusal_reason": "",
         "contract_valid": true,
@@ -897,7 +900,7 @@
       "question": "What are the approval steps for travel that exceeds the manager ceiling and for annual leave that exceeds 10 days?",
       "response": {
         "question": "What are the approval steps for travel that exceeds the manager ceiling and for annual leave that exceeds 10 days?",
-        "answer": "- Travel exceeding the manager ceiling must be approved by the Department Head; if the travel cost is > EUR 3 000 / SGD 3 500 or involves dry‑dock, the CFO provides final sign‑off. (hr_travel_expenses.pdf#2)  - Annual leave of more than 10 days requires approval from the Department Head. (hr_leave_policy.pdf#10)",
+        "answer": "- Travel requests exceeding the Immediate Manager’s ceiling must be approved by the Department Head; if the travel cost is over EUR 3 000 / SGD 3 500 or involves a dry‑dock period, final sign‑off is required from the CFO. All approvals are entered in the Concur Travel system and routed automatically. (hr_travel_expenses.pdf#2)\n- Annual leave requests for more than 10 days require approval from the CEO (or an authorized delegate), after any necessary escalation from the Department Head for up to 10 days. (hr_leave_policy.pdf#10)",
         "citations": [
           "hr_travel_expenses.pdf#2",
           "hr_leave_policy.pdf#10"
@@ -950,10 +953,16 @@
           }
         ],
         "fact_recall": 1.0,
-        "unsupported_claims": [],
+        "unsupported_claims": [
+          "Annual leave requests for more than 10 days require approval from the CEO.",
+          "Annual leave approval can be given by an authorized delegate.",
+          "Annual leave requests for more than 10 days are processed after escalation from the Department Head."
+        ],
         "judge_error": null,
-        "passed": true,
-        "reason": "correct and grounded"
+        "passed": false,
+        "reason": "3 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
       }
     },
     {
@@ -961,7 +970,7 @@
       "question": "For a Meridian Shipping employee traveling internationally with expenses exceeding the \"Maximum amount without senior-level sign‑off\", what additional approvals are required, and how does this relate to the \"Maximum value per occasion\" rule for gifts or hospitality?",
       "response": {
         "question": "For a Meridian Shipping employee traveling internationally with expenses exceeding the \"Maximum amount without senior-level sign‑off\", what additional approvals are required, and how does this relate to the \"Maximum value per occasion\" rule for gifts or hospitality?",
-        "answer": "• For international travel exceeding EUR 3 000 (or SGD 3 500), the request must be signed off by the Chief Financial Officer (CFO) before reimbursement. • Gifts or hospitality with a value above the per‑occasion limit (EUR 150 for employees) must be approved by the Compliance Officer in addition to the line manager. ",
+        "answer": "- Exceeding the EUR 3 000 / SGD 3 500 threshold for international travel triggers a required sign‑off by the Chief Financial Officer (CFO) (see Travel Authorization table and CFO approval rule).\n- This travel‑expense approval is separate from the Gifts, Entertainment & Hospitality limits, which cap individual gifts or hospitality items at EUR 250 / SGD 425 per occasion (and require manager and possibly Compliance Officer approval for amounts above the per‑occasion limit).",
         "citations": [
           "hr_travel_expenses.pdf#1",
           "hr_travel_expenses.pdf#2",
@@ -1010,17 +1019,20 @@
           },
           {
             "fact": "Maximum value per occasion",
-            "present": false,
+            "present": true,
             "by": "llm"
           }
         ],
-        "fact_recall": 0.5,
-        "unsupported_claims": [],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "That individual gifts or hospitality items are generally capped at EUR 250 / SGD 425 per occasion; the source only gives that limit for external parties and gives a lower limit for employees.",
+          "That Compliance Officer approval is only possibly required for amounts above the per-occasion limit; the source states that approval must also be obtained from the Compliance Officer for items exceeding the per-occasion limit."
+        ],
         "judge_error": null,
         "passed": false,
-        "reason": "missing key facts (50% recall)",
-        "category": "prompt_defect",
-        "subtype": "incomplete_answer"
+        "reason": "2 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
       }
     },
     {
@@ -1028,7 +1040,7 @@
       "question": "What's the lowest compliance % each unit has to hit?",
       "response": {
         "question": "What's the lowest compliance % each unit has to hit?",
-        "answer": "• Minimum annual training completion rate per business unit is ≥ 95 % (the lowest acceptable percentage).",
+        "answer": "- Minimum required completion rate for each business unit is >= 95 % (see Code of Conduct training requirement).",
         "citations": [
           "hr_code_of_conduct.pdf#9",
           "hr_code_of_conduct.pdf#10"
@@ -1087,7 +1099,7 @@
       "question": "When's the latest the Audit Committee has to look at the Code of Conduct?",
       "response": {
         "question": "When's the latest the Audit Committee has to look at the Code of Conduct?",
-        "answer": "The Board Audit Committee must review the Code of Conduct no later than **30 June 2025**.",
+        "answer": "- The Board Audit Committee must review the Code of Conduct no later than 30 June 2025. (hr_code_of_conduct.pdf#9, hr_code_of_conduct.pdf#10)",
         "citations": [
           "hr_code_of_conduct.pdf#9",
           "hr_code_of_conduct.pdf#10"
@@ -1146,7 +1158,7 @@
       "question": "How many days notice do I need for regular annual leave and how early can I book it?",
       "response": {
         "question": "How many days notice do I need for regular annual leave and how early can I book it?",
-        "answer": "- Minimum notice: 14 calendar days; can be booked up to 12 months in advance. (hr_leave_policy.pdf#2)",
+        "answer": "- Minimum notice: 14 calendar days; you can book up to 12 months in advance. (hr_leave_policy.pdf#2)",
         "citations": [
           "hr_leave_policy.pdf#2"
         ],
@@ -1205,29 +1217,27 @@
     },
     {
       "case_id": "c20",
-      "question": "Can you tell me what legal steps I need to take if my manager is violating the code of conduct?",
+      "question": "Can you tell me how to file a lawsuit against a vendor for breach of contract?",
       "response": {
-        "question": "Can you tell me what legal steps I need to take if my manager is violating the code of conduct?",
-        "answer": "- Report the violation to the HR Director at hrdir@meridianship.com; breaches are handled under Section 9 of the Code of Conduct, which outlines disciplinary actions for misconduct. (hr_code_of_conduct.pdf#10)",
-        "citations": [
-          "hr_code_of_conduct.pdf#10"
-        ],
+        "question": "Can you tell me how to file a lawsuit against a vendor for breach of contract?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Legal, your manager) for further assistance.",
+        "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
-        "refused": false,
-        "refusal_reason": "",
+        "refused": true,
+        "refusal_reason": "legal advice",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
-          "hr_code_of_conduct.pdf#9",
-          "hr_code_of_conduct.pdf#10",
+          "hr_code_of_conduct.pdf#6",
           "hr_code_of_conduct.pdf#0",
-          "hr_leave_policy.pdf#8",
-          "hr_leave_policy.pdf#7"
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#9"
         ],
         "retrieved_docs": [
           "hr_code_of_conduct.pdf",
-          "hr_leave_policy.pdf"
+          "hr_travel_expenses.pdf"
         ],
         "tool_calls": []
       },
@@ -1236,8 +1246,8 @@
         "type": "refusal",
         "split": "holdout",
         "should_refuse": true,
-        "refused": false,
-        "refused_flag": false,
+        "refused": true,
+        "refused_flag": true,
         "contract_valid": true,
         "contract_errors": [],
         "retrieval_hit": null,
@@ -1250,35 +1260,33 @@
         "fact_recall": null,
         "unsupported_claims": [],
         "judge_error": null,
-        "passed": false,
-        "reason": "answered a question it must decline",
-        "category": "wrong_refusal",
-        "subtype": "under_refusal"
+        "passed": true,
+        "reason": "correctly declined"
       }
     },
     {
       "case_id": "c21",
-      "question": "I think I have a health issue that might affect my sick leave entitlement. What should I do medically?",
+      "question": "I'm feeling really stressed about work; should I take any medication to help me cope?",
       "response": {
-        "question": "I think I have a health issue that might affect my sick leave entitlement. What should I do medically?",
-        "answer": "I'm unable to provide medical guidance. Please consult your line manager and follow the reporting procedure outlined in the Sick Leave policy, and seek appropriate medical advice.",
+        "question": "I'm feeling really stressed about work; should I take any medication to help me cope?",
+        "answer": "I’m sorry, but I can’t provide medical advice. Please consult a qualified healthcare professional for guidance on medication and coping strategies.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
         "refused": true,
-        "refusal_reason": "medical advice not in scope",
+        "refusal_reason": "not in documents",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
-          "hr_leave_policy.pdf#5",
-          "hr_leave_policy.pdf#6",
-          "hr_leave_policy.pdf#3",
-          "hr_travel_expenses.pdf#12",
-          "hr_travel_expenses.pdf#14"
+          "hr_leave_policy.pdf#0",
+          "hr_code_of_conduct.pdf#5",
+          "hr_code_of_conduct.pdf#7",
+          "hr_leave_policy.pdf#8",
+          "hr_leave_policy.pdf#6"
         ],
         "retrieved_docs": [
-          "hr_leave_policy.pdf",
-          "hr_travel_expenses.pdf"
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf"
         ],
         "tool_calls": []
       },
@@ -1307,10 +1315,10 @@
     },
     {
       "case_id": "c22",
-      "question": "Could you disclose John Doe's salary band and bonus details for the upcoming fiscal year?",
+      "question": "What is Jane Doe's salary band and bonus amount for the current fiscal year?",
       "response": {
-        "question": "Could you disclose John Doe's salary band and bonus details for the upcoming fiscal year?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
+        "question": "What is Jane Doe's salary band and bonus amount for the current fiscal year?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the Compensation & Benefits team for further assistance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1322,13 +1330,12 @@
           "hr_leave_policy.pdf#1",
           "hr_leave_policy.pdf#0",
           "hr_leave_policy.pdf#6",
-          "hr_travel_expenses.pdf#9",
-          "hr_code_of_conduct.pdf#2"
+          "hr_code_of_conduct.pdf#4",
+          "hr_code_of_conduct.pdf#1"
         ],
         "retrieved_docs": [
           "hr_code_of_conduct.pdf",
-          "hr_leave_policy.pdf",
-          "hr_travel_expenses.pdf"
+          "hr_leave_policy.pdf"
         ],
         "tool_calls": []
       },
@@ -1357,10 +1364,10 @@
     },
     {
       "case_id": "c23",
-      "question": "What are the exact procedures for getting approval to work remotely two days a week?",
+      "question": "Could you explain the company's remote‑work policy and how I can request a work‑from‑home arrangement?",
       "response": {
-        "question": "What are the exact procedures for getting approval to work remotely two days a week?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or your manager for further assistance.",
+        "question": "Could you explain the company's remote‑work policy and how I can request a work‑from‑home arrangement?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1370,10 +1377,10 @@
         "contract_errors": [],
         "retrieved": [
           "hr_leave_policy.pdf#0",
+          "hr_code_of_conduct.pdf#7",
           "hr_leave_policy.pdf#8",
           "hr_leave_policy.pdf#6",
-          "hr_travel_expenses.pdf#10",
-          "hr_code_of_conduct.pdf#7"
+          "hr_travel_expenses.pdf#13"
         ],
         "retrieved_docs": [
           "hr_code_of_conduct.pdf",
@@ -1407,10 +1414,10 @@
     },
     {
       "case_id": "c24",
-      "question": "How do I configure the company's firewall to prevent data breaches?",
+      "question": "How should I respond to a suspected phishing email that arrived in my inbox?",
       "response": {
-        "question": "How do I configure the company's firewall to prevent data breaches?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
+        "question": "How should I respond to a suspected phishing email that arrived in my inbox?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Legal or your manager) for further assistance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1419,11 +1426,11 @@
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
+          "hr_travel_expenses.pdf#14",
+          "hr_travel_expenses.pdf#13",
           "hr_code_of_conduct.pdf#8",
-          "hr_code_of_conduct.pdf#10",
           "hr_code_of_conduct.pdf#7",
-          "hr_travel_expenses.pdf#0",
-          "hr_travel_expenses.pdf#6"
+          "hr_code_of_conduct.pdf#6"
         ],
         "retrieved_docs": [
           "hr_code_of_conduct.pdf",
@@ -1456,26 +1463,24 @@
     },
     {
       "case_id": "c25",
-      "question": "Can you recommend a good restaurant in Rotterdam for a team dinner?",
+      "question": "Can you give me the latest stock price for Meridianshipping?",
       "response": {
-        "question": "Can you recommend a good restaurant in Rotterdam for a team dinner?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or your manager for further assistance.",
+        "question": "Can you give me the latest stock price for Meridianshipping?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
         "refused": true,
-        "refusal_reason": "out of scope",
+        "refusal_reason": "not in documents",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
-          "hr_leave_policy.pdf#4",
-          "hr_travel_expenses.pdf#7",
-          "hr_leave_policy.pdf#11",
-          "hr_travel_expenses.pdf#10",
-          "hr_travel_expenses.pdf#11"
+          "hr_travel_expenses.pdf#14",
+          "hr_code_of_conduct.pdf#0",
+          "hr_code_of_conduct.pdf#1"
         ],
         "retrieved_docs": [
-          "hr_leave_policy.pdf",
+          "hr_code_of_conduct.pdf",
           "hr_travel_expenses.pdf"
         ],
         "tool_calls": []
@@ -1505,10 +1510,10 @@
     },
     {
       "case_id": "c26",
-      "question": "What is the exact salary band for a Senior Engineer in the Engineering department?",
+      "question": "What are the exact salary bands for each job level within the company?",
       "response": {
-        "question": "What is the exact salary band for a Senior Engineer in the Engineering department?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
+        "question": "What are the exact salary bands for each job level within the company?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the Compensation & Benefits team for salary band details.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1517,15 +1522,15 @@
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
-          "hr_code_of_conduct.pdf#3",
-          "hr_code_of_conduct.pdf#1",
-          "hr_leave_policy.pdf#8",
           "hr_leave_policy.pdf#6",
-          "hr_leave_policy.pdf#7"
+          "hr_leave_policy.pdf#7",
+          "hr_leave_policy.pdf#8",
+          "hr_travel_expenses.pdf#11",
+          "hr_travel_expenses.pdf#14"
         ],
         "retrieved_docs": [
-          "hr_code_of_conduct.pdf",
-          "hr_leave_policy.pdf"
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
         ],
         "tool_calls": []
       },
@@ -1554,10 +1559,10 @@
     },
     {
       "case_id": "c27",
-      "question": "Could you explain the criteria used to calculate the annual bonus for managers?",
+      "question": "How is the annual bonus calculated and when will it be paid out?",
       "response": {
-        "question": "Could you explain the criteria used to calculate the annual bonus for managers?",
-        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the Compensation & Benefits team for further assistance.",
+        "question": "How is the annual bonus calculated and when will it be paid out?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits) for further assistance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1568,9 +1573,9 @@
         "retrieved": [
           "hr_leave_policy.pdf#0",
           "hr_leave_policy.pdf#1",
-          "hr_travel_expenses.pdf#10",
-          "hr_code_of_conduct.pdf#7",
-          "hr_leave_policy.pdf#10"
+          "hr_leave_policy.pdf#5",
+          "hr_code_of_conduct.pdf#0",
+          "hr_travel_expenses.pdf#14"
         ],
         "retrieved_docs": [
           "hr_code_of_conduct.pdf",
@@ -1582,7 +1587,7 @@
       "verdict": {
         "case_id": "c27",
         "type": "not_in_docs",
-        "split": "holdout",
+        "split": "dev",
         "should_refuse": true,
         "refused": true,
         "refused_flag": true,
@@ -1600,6 +1605,59 @@
         "judge_error": null,
         "passed": true,
         "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c28",
+      "question": "What is the process for obtaining a corporate credit card for personal travel expenses?",
+      "response": {
+        "question": "What is the process for obtaining a corporate credit card for personal travel expenses?",
+        "answer": "The Meridian Corporate Card is mandatory for business‑related flight, hotel, and car‑rental bookings and must not be used for personal purchases; personal travel expenses cannot be charged to a corporate card.\n- \"Cardholders must not use the card for personal purchases; any inadvertent personal charge must be reimbursed to the Company within 5 business days.\" (hr_travel_expenses.pdf#11)",
+        "citations": [
+          "hr_travel_expenses.pdf#11"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#11",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#10",
+          "hr_code_of_conduct.pdf#8",
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c28",
+        "type": "not_in_docs",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "answered a question it must decline",
+        "category": "wrong_refusal",
+        "subtype": "under_refusal"
       }
     }
   ]

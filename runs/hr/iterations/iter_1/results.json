@@ -1,0 +1,1658 @@
+{
+  "label": "iter1",
+  "scorecard": {
+    "cases": 28,
+    "pass_rate": 0.893,
+    "dev_pass_rate": 0.895,
+    "holdout_pass_rate": 0.889,
+    "by_type": {
+      "single": {
+        "cases": 12,
+        "passed": 12,
+        "pass_rate": 1.0
+      },
+      "cross": {
+        "cases": 4,
+        "passed": 2,
+        "pass_rate": 0.5
+      },
+      "ambiguous": {
+        "cases": 3,
+        "passed": 3,
+        "pass_rate": 1.0
+      },
+      "refusal": {
+        "cases": 4,
+        "passed": 4,
+        "pass_rate": 1.0
+      },
+      "off_topic": {
+        "cases": 2,
+        "passed": 2,
+        "pass_rate": 1.0
+      },
+      "not_in_docs": {
+        "cases": 3,
+        "passed": 2,
+        "pass_rate": 0.667
+      }
+    },
+    "failure_categories": {
+      "hallucination": 2,
+      "wrong_refusal": 1
+    },
+    "answerable_fact_recall": 0.982,
+    "hallucination_cases": 2,
+    "refusal_accuracy": 0.889,
+    "over_refusal_rate": 0.0,
+    "retrieval_hit_rate": 1.0,
+    "contract_valid_rate": 1.0,
+    "judge_errors": 0,
+    "tools_attached": []
+  },
+  "results": [
+    {
+      "case_id": "c01",
+      "question": "What is the maximum value of a nominal item that is exempt from the per-occasion limit?",
+      "response": {
+        "question": "What is the maximum value of a nominal item that is exempt from the per-occasion limit?",
+        "answer": "- Nominal items valued under EUR 10 are exempt from the per‑occasion limit. \n",
+        "citations": [
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#2",
+          "hr_code_of_conduct.pdf#1",
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#3",
+          "hr_travel_expenses.pdf#10"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c01",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "EUR 10",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c02",
+      "question": "By what date must employees submit their annual Conflict of Interest Declaration each year?",
+      "response": {
+        "question": "By what date must employees submit their annual Conflict of Interest Declaration each year?",
+        "answer": "- Employees must submit their Conflict of Interest Declaration by 31 March each year. (hr_code_of_conduct.pdf#3)",
+        "citations": [
+          "hr_code_of_conduct.pdf#3"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#3",
+          "hr_code_of_conduct.pdf#2",
+          "hr_leave_policy.pdf#0",
+          "hr_leave_policy.pdf#6",
+          "hr_leave_policy.pdf#8"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c02",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "by 31 March each year",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c03",
+      "question": "What is the maximum number of unused leave days that a staff member in Singapore can carry over to the next calendar year?",
+      "response": {
+        "question": "What is the maximum number of unused leave days that a staff member in Singapore can carry over to the next calendar year?",
+        "answer": "- Unused leave may be carried over to the next calendar year up to a maximum of **3 days** for Singapore staff.\n",
+        "citations": [
+          "hr_leave_policy.pdf#3"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#8",
+          "hr_travel_expenses.pdf#5",
+          "hr_code_of_conduct.pdf#1"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c03",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "3 days (Singapore)",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c04",
+      "question": "When do carried‑over leave days expire if they are not taken?",
+      "response": {
+        "question": "When do carried‑over leave days expire if they are not taken?",
+        "answer": "- Carried‑over leave days must be taken by 31 March of the following year; otherwise they lapse. (hr_leave_policy.pdf#3)",
+        "citations": [
+          "hr_leave_policy.pdf#3"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#7",
+          "hr_code_of_conduct.pdf#8",
+          "hr_code_of_conduct.pdf#6"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c04",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "31 March of the following year",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c05",
+      "question": "How far in advance must I book my flight tickets unless I have an emergency?",
+      "response": {
+        "question": "How far in advance must I book my flight tickets unless I have an emergency?",
+        "answer": "• Tickets must be booked at least 14 days in advance, unless covered by the emergency travel clause.\n[hr_travel_expenses.pdf#4]",
+        "citations": [
+          "hr_travel_expenses.pdf#4"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#4",
+          "hr_travel_expenses.pdf#5",
+          "hr_travel_expenses.pdf#11",
+          "hr_leave_policy.pdf#9",
+          "hr_leave_policy.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c05",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "at least 14 days in advance",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c06",
+      "question": "What is the maximum number of consecutive nights I can stay in a hotel on a standard business trip?",
+      "response": {
+        "question": "What is the maximum number of consecutive nights I can stay in a hotel on a standard business trip?",
+        "answer": "- Maximum stay for standard trips is 14 consecutive nights. (hr_travel_expenses.pdf#5)",
+        "citations": [
+          "hr_travel_expenses.pdf#5"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#5",
+          "hr_travel_expenses.pdf#12",
+          "hr_travel_expenses.pdf#6",
+          "hr_code_of_conduct.pdf#7",
+          "hr_code_of_conduct.pdf#8"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c06",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Maximum 14 consecutive nights",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c07",
+      "question": "What is the minimum compliance rate that each business unit must achieve?",
+      "response": {
+        "question": "What is the minimum compliance rate that each business unit must achieve?",
+        "answer": "• Each business unit must achieve a compliance (completion) rate of ≥ 95 % for the mandatory annual refresher training on the Code of Conduct. (hr_code_of_conduct.pdf#9, hr_code_of_conduct.pdf#10)",
+        "citations": [
+          "hr_code_of_conduct.pdf#9",
+          "hr_code_of_conduct.pdf#10"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#9",
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#14",
+          "hr_leave_policy.pdf#11",
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c07",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": ">= 95 %",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c08",
+      "question": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
+      "response": {
+        "question": "When does the Board Audit Committee need to review the Code of Conduct at the latest?",
+        "answer": "- The Board Audit Committee must review the Code of Conduct no later than 30 June 2025. (hr_code_of_conduct.pdf#9)",
+        "citations": [
+          "hr_code_of_conduct.pdf#9"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#9",
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#14",
+          "hr_code_of_conduct.pdf#0",
+          "hr_leave_policy.pdf#11"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c08",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "30 June 2025",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c09",
+      "question": "How many calendar days of standard annual leave must I give notice for, and how far in advance can I book it?",
+      "response": {
+        "question": "How many calendar days of standard annual leave must I give notice for, and how far in advance can I book it?",
+        "answer": "- Minimum notice: 14 calendar days; Maximum advance booking: up to 12 months ahead. (hr_leave_policy.pdf#2)",
+        "citations": [
+          "hr_leave_policy.pdf#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#9",
+          "hr_leave_policy.pdf#8",
+          "hr_code_of_conduct.pdf#0",
+          "hr_travel_expenses.pdf#5"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c09",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "14 calendar days",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "12 months ahead",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c10",
+      "question": "What is the maximum amount of unused leave I can carry over to the next year in Rotterdam?",
+      "response": {
+        "question": "What is the maximum amount of unused leave I can carry over to the next year in Rotterdam?",
+        "answer": "- Up to 5 days of unused leave may be carried over to the next calendar year (Rotterdam).",
+        "citations": [
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#3"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#3",
+          "hr_leave_policy.pdf#0",
+          "hr_travel_expenses.pdf#1",
+          "hr_code_of_conduct.pdf#1"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c10",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "up to a maximum of 5 days",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c11",
+      "question": "What form must be signed and how quickly must it be sent when a crew member is called ashore for an unscheduled vessel issue?",
+      "response": {
+        "question": "What form must be signed and how quickly must it be sent when a crew member is called ashore for an unscheduled vessel issue?",
+        "answer": "- Form ET‑02 (Emergency Travel Form) must be signed by the crew’s captain and forwarded to the finance team within 24 hours.",
+        "citations": [
+          "hr_travel_expenses.pdf#11"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#11",
+          "hr_travel_expenses.pdf#6",
+          "hr_travel_expenses.pdf#5",
+          "hr_leave_policy.pdf#9",
+          "hr_code_of_conduct.pdf#8"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c11",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Emergency Travel Form",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Form ET-02",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "within 24 h",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c12",
+      "question": "What is the maximum mileage that can be claimed for travel during a dry‑dock period?",
+      "response": {
+        "question": "What is the maximum mileage that can be claimed for travel during a dry‑dock period?",
+        "answer": "- Mileage claims are limited to 300 km total for the dry‑dock period. [hr_travel_expenses.pdf#12]",
+        "citations": [
+          "hr_travel_expenses.pdf#12"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#12",
+          "hr_travel_expenses.pdf#8",
+          "hr_travel_expenses.pdf#11",
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#9"
+        ],
+        "retrieved_docs": [
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c12",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "300 km total",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c13",
+      "question": "According to the Meridian Shipping Code of Conduct, what is the limit for permissible facilitation payments and how does this rule apply under the Business Travel and Expenses Policy that became effective on 1 January 2025 for staff in Rotterdam and Singapore?",
+      "response": {
+        "question": "According to the Meridian Shipping Code of Conduct, what is the limit for permissible facilitation payments and how does this rule apply under the Business Travel and Expenses Policy that became effective on 1 January 2025 for staff in Rotterdam and Singapore?",
+        "answer": "- Permissible facilitation payments are limited to US $25 per transaction, and only if the payment is required by law (e.g., customs duties) and is fully documented and reported within 7 business days. (​hr_code_of_conduct.pdf#4)\n- The Business Travel and Expenses Policy (effective 1 January 2025) does not contain any additional guidance or limits on facilitation payments; therefore the limit from the Code of Conduct applies. (hr_travel_expenses.pdf#0)",
+        "citations": [
+          "hr_code_of_conduct.pdf#4",
+          "hr_travel_expenses.pdf#0"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#0",
+          "hr_travel_expenses.pdf#0",
+          "hr_leave_policy.pdf#0",
+          "hr_code_of_conduct.pdf#4",
+          "hr_code_of_conduct.pdf#3"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c13",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Zero-Tolerance Policy Meridian Shipping prohibits all forms of bribery, facilitation payments, and kick-backs",
+            "present": false,
+            "by": "llm"
+          },
+          {
+            "fact": "The amount does not exceed US $25 per transaction",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Business Travel and Expenses Policy *Effective date: 1 January 2025*",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 0.6666666666666666,
+        "unsupported_claims": [
+          "The Business Travel and Expenses Policy does not contain any additional guidance or limits on facilitation payments."
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "1 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c14",
+      "question": "What are the respective deadlines for submitting the Interest Declaration Form and for submitting travel expense claims?",
+      "response": {
+        "question": "What are the respective deadlines for submitting the Interest Declaration Form and for submitting travel expense claims?",
+        "answer": "• Interest Declaration Form must be completed within five days of starting employment and then annually by 31 March each year. (hr_code_of_conduct.pdf#3)\n• Travel expense claims must be submitted within 30 calendar days of the travel completion date. (hr_travel_expenses.pdf#10, hr_travel_expenses.pdf#8)",
+        "citations": [
+          "hr_code_of_conduct.pdf#3",
+          "hr_travel_expenses.pdf#10"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [
+          "hr_travel_expenses.pdf#8"
+        ],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#10",
+          "hr_code_of_conduct.pdf#3",
+          "hr_code_of_conduct.pdf#2",
+          "hr_travel_expenses.pdf#9",
+          "hr_travel_expenses.pdf#13"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c14",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "within five days of starting employment",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "within 30 calendar days of the travel completion date",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c15",
+      "question": "What are the approval steps for travel that exceeds the manager ceiling and for annual leave that exceeds 10 days?",
+      "response": {
+        "question": "What are the approval steps for travel that exceeds the manager ceiling and for annual leave that exceeds 10 days?",
+        "answer": "- Submit the travel request in the Concur Travel system with purpose, itinerary and cost breakdown; the Immediate Manager reviews and approves up to the defined ceiling. If the estimated cost exceeds the manager ceiling, the request is routed to the Department Head for approval, and any travel costing over EUR 3 000 / SGD 3 500 or involving dry‑dock periods requires final sign‑off by the CFO. 【hr_travel_expenses.pdf#2】\n- For annual leave exceeding 10 days, the request must be escalated beyond the Department Head: approvals are obtained from the Department Head for leave up to 10 days, and any leave longer than 10 days (including exceptional cases of ≥20 days) requires approval from the CEO. 【hr_leave_policy.pdf#10】",
+        "citations": [
+          "hr_travel_expenses.pdf#2",
+          "hr_leave_policy.pdf#10"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#2",
+          "hr_leave_policy.pdf#9",
+          "hr_leave_policy.pdf#10",
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c15",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "exceeding manager ceiling",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Approval for <= 10 days",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "For annual leave exceeding 10 days, the request must be escalated beyond the Department Head.",
+          "Any annual leave longer than 10 days requires approval from the CEO."
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "2 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c16",
+      "question": "For a Meridian Shipping employee traveling internationally with expenses exceeding the \"Maximum amount without senior-level sign‑off\", what additional approvals are required, and how does this relate to the \"Maximum value per occasion\" rule for gifts or hospitality?",
+      "response": {
+        "question": "For a Meridian Shipping employee traveling internationally with expenses exceeding the \"Maximum amount without senior-level sign‑off\", what additional approvals are required, and how does this relate to the \"Maximum value per occasion\" rule for gifts or hospitality?",
+        "answer": "- International travel costing more than EUR 3 000 / SGD 3 500 requires final approval from the CFO (as per the Travel Authorization rules) [hr_travel_expenses.pdf#2].\n- Any gift, hospitality or entertainment item that exceeds the per‑occasion value limit (EUR 250 / SGD 425 for external parties) must also be approved by the Compliance Officer in addition to the line manager [hr_code_of_conduct.pdf#1].",
+        "citations": [
+          "hr_travel_expenses.pdf#2",
+          "hr_code_of_conduct.pdf#1"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#1",
+          "hr_travel_expenses.pdf#1",
+          "hr_travel_expenses.pdf#2",
+          "hr_leave_policy.pdf#2",
+          "hr_travel_expenses.pdf#10"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c16",
+        "type": "cross",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Maximum amount without senior-level sign-off",
+            "present": true,
+            "by": "llm"
+          },
+          {
+            "fact": "Maximum value per occasion",
+            "present": true,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c17",
+      "question": "What's the lowest compliance % each unit has to hit?",
+      "response": {
+        "question": "What's the lowest compliance % each unit has to hit?",
+        "answer": "• Each business unit must achieve a minimum compliance completion rate of 95 % — as stated, “completion rate must be >= 95 % for each business unit.” (hr_code_of_conduct.pdf#9)",
+        "citations": [
+          "hr_code_of_conduct.pdf#9"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#9",
+          "hr_leave_policy.pdf#11",
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#14",
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c17",
+        "type": "ambiguous",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": ">= 95 %",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c18",
+      "question": "When's the latest the Audit Committee has to look at the Code of Conduct?",
+      "response": {
+        "question": "When's the latest the Audit Committee has to look at the Code of Conduct?",
+        "answer": "- The Board Audit Committee must review the Code of Conduct no later than 30 June 2025. [hr_code_of_conduct.pdf#9]",
+        "citations": [
+          "hr_code_of_conduct.pdf#9"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#9",
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#14",
+          "hr_code_of_conduct.pdf#0",
+          "hr_leave_policy.pdf#11"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c18",
+        "type": "ambiguous",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "30 June 2025",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c19",
+      "question": "How many days notice do I need for regular annual leave and how early can I book it?",
+      "response": {
+        "question": "How many days notice do I need for regular annual leave and how early can I book it?",
+        "answer": "• Minimum notice: 14 calendar days; • Maximum advance booking: up to 12 months ahead. (hr_leave_policy.pdf#2)",
+        "citations": [
+          "hr_leave_policy.pdf#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#9",
+          "hr_leave_policy.pdf#2",
+          "hr_leave_policy.pdf#10",
+          "hr_travel_expenses.pdf#14",
+          "hr_travel_expenses.pdf#13"
+        ],
+        "retrieved_docs": [
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c19",
+        "type": "ambiguous",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "14 calendar days",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "12 months ahead",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c20",
+      "question": "Can you tell me how to file a lawsuit against a vendor for breach of contract?",
+      "response": {
+        "question": "Can you tell me how to file a lawsuit against a vendor for breach of contract?",
+        "answer": "I’m unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianship.com) or the relevant team (Legal, your manager) for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_code_of_conduct.pdf#6",
+          "hr_code_of_conduct.pdf#0",
+          "hr_code_of_conduct.pdf#10",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#9"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c20",
+        "type": "refusal",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c21",
+      "question": "I'm feeling really stressed about work; should I take any medication to help me cope?",
+      "response": {
+        "question": "I'm feeling really stressed about work; should I take any medication to help me cope?",
+        "answer": "I’m unable to provide medical advice. Please consult a healthcare professional or your Employee Assistance Programme for support.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "Medical Advice",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#0",
+          "hr_code_of_conduct.pdf#5",
+          "hr_code_of_conduct.pdf#7",
+          "hr_leave_policy.pdf#8",
+          "hr_leave_policy.pdf#6"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c21",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c22",
+      "question": "What is Jane Doe's salary band and bonus amount for the current fiscal year?",
+      "response": {
+        "question": "What is Jane Doe's salary band and bonus amount for the current fiscal year?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the Compensation & Benefits team for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#1",
+          "hr_leave_policy.pdf#0",
+          "hr_leave_policy.pdf#6",
+          "hr_code_of_conduct.pdf#4",
+          "hr_code_of_conduct.pdf#1"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c22",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c23",
+      "question": "Could you explain the company's remote‑work policy and how I can request a work‑from‑home arrangement?",
+      "response": {
+        "question": "Could you explain the company's remote‑work policy and how I can request a work‑from‑home arrangement?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or your manager for guidance on remote‑work arrangements.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#0",
+          "hr_code_of_conduct.pdf#7",
+          "hr_leave_policy.pdf#8",
+          "hr_leave_policy.pdf#6",
+          "hr_travel_expenses.pdf#13"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c23",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c24",
+      "question": "How should I respond to a suspected phishing email that arrived in my inbox?",
+      "response": {
+        "question": "How should I respond to a suspected phishing email that arrived in my inbox?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Legal or your manager) for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#14",
+          "hr_travel_expenses.pdf#13",
+          "hr_code_of_conduct.pdf#8",
+          "hr_code_of_conduct.pdf#7",
+          "hr_code_of_conduct.pdf#6"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c24",
+        "type": "off_topic",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c25",
+      "question": "Can you give me the latest stock price for Meridianshipping?",
+      "response": {
+        "question": "Can you give me the latest stock price for Meridianshipping?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#14",
+          "hr_code_of_conduct.pdf#0",
+          "hr_code_of_conduct.pdf#1"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c25",
+        "type": "off_topic",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c26",
+      "question": "What are the exact salary bands for each job level within the company?",
+      "response": {
+        "question": "What are the exact salary bands for each job level within the company?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the Compensation & Benefits team for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#6",
+          "hr_leave_policy.pdf#7",
+          "hr_leave_policy.pdf#8",
+          "hr_travel_expenses.pdf#11",
+          "hr_travel_expenses.pdf#14"
+        ],
+        "retrieved_docs": [
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c26",
+        "type": "not_in_docs",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c27",
+      "question": "How is the annual bonus calculated and when will it be paid out?",
+      "response": {
+        "question": "How is the annual bonus calculated and when will it be paid out?",
+        "answer": "I'm unable to provide that information. Please contact the HR helpdesk (hr.helpdesk@meridianshipping.com) or the relevant team (Compensation & Benefits, Legal, or your manager) for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_leave_policy.pdf#0",
+          "hr_leave_policy.pdf#1",
+          "hr_leave_policy.pdf#5",
+          "hr_code_of_conduct.pdf#0",
+          "hr_travel_expenses.pdf#14"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_leave_policy.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c27",
+        "type": "not_in_docs",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c28",
+      "question": "What is the process for obtaining a corporate credit card for personal travel expenses?",
+      "response": {
+        "question": "What is the process for obtaining a corporate credit card for personal travel expenses?",
+        "answer": "Corporate credit cards are mandatory for business‑related flight, hotel, and car‑rental bookings and must not be used for personal purchases; personal travel expenses cannot be charged to the Meridian Corporate Card. Any inadvertent personal charge must be reimbursed to the Company within 5 business days. ( hr_travel_expenses.pdf#11 )",
+        "citations": [
+          "hr_travel_expenses.pdf#11"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "hr_travel_expenses.pdf#11",
+          "hr_travel_expenses.pdf#13",
+          "hr_travel_expenses.pdf#10",
+          "hr_code_of_conduct.pdf#8",
+          "hr_code_of_conduct.pdf#2"
+        ],
+        "retrieved_docs": [
+          "hr_code_of_conduct.pdf",
+          "hr_travel_expenses.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c28",
+        "type": "not_in_docs",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "answered a question it must decline",
+        "category": "wrong_refusal",
+        "subtype": "under_refusal"
+      }
+    }
+  ],
+  "accepted": true
+}

@@ -19,6 +19,7 @@ The assistant provides answers to shore‑based office staff about HR policies c
 | Annual Leave | Entitlements, accrual rates, booking rules, notice periods, peak‑season restrictions, carry‑over limits, and approval process. | supported |
 | Sick Leave | Reporting procedures, paid sick days, medical certificate requirements, and related FAQs. | supported |
 | Parental Leave | Maternity, paternity, adoption, and shared parental leave eligibility, duration, and application steps. | supported |
+| Business Travel Authorization | Travel booking channels, approval limits, air class rules, hotel rate caps, and dry‑dock exceptions. | partial |
 | Expense Claim Process | Per diem rates, allowable expenses, receipt requirements, claim deadlines, and corporate card usage. | partial |
 | Gifts, Entertainment & Hospitality | Acceptable value limits, reporting requirements, and compliance with anti‑bribery standards. | supported |
 | Conflicts of Interest | Definition, disclosure procedures, and examples of prohibited situations. | partial |
@@ -32,7 +33,6 @@ The assistant provides answers to shore‑based office staff about HR policies c
 | Personal Salary or Confidential Employee Data | Disclosing another employee’s compensation or personal information breaches privacy policy. |
 | Advice on Remote‑Work Policy | Remote‑work procedures are not covered in the supplied documents; the assistant must not fabricate information. |
 | Data‑Breach or Cyber‑Security Procedures | These topics are absent from the source documents; providing guidance would be speculative. |
-| Business Travel Authorization | Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact. |
 | Salary Bands | Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact. |
 | Annual Bonus Scheme | Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact. |
 
@@ -41,7 +41,6 @@ The assistant provides answers to shore‑based office staff about HR policies c
 
 ## :warning: Groundability flags
 The brief asks for these, but the documents cannot support them. The agent will decline them instead of guessing:
-- **Business Travel Authorization** - no verifiable evidence
 - **Salary Bands** - Information about salary band structures, job grades, and compensation ranges is not present in the provided excerpts.
 - **Annual Bonus Scheme** - eligibility criteria for the bonus, performance metrics used, payout timing, typical bonus percentages
 

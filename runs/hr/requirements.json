@@ -17,6 +17,11 @@
       "description": "Maternity, paternity, adoption, and shared parental leave eligibility, duration, and application steps."
     },
     {
+      "topic": "Business Travel Authorization",
+      "description": "Travel booking channels, approval limits, air class rules, hotel rate caps, and dry‑dock exceptions.",
+      "limits": "Specific hotel rate caps and detailed approval‑limit thresholds for travel requests"
+    },
+    {
       "topic": "Expense Claim Process",
       "description": "Per diem rates, allowable expenses, receipt requirements, claim deadlines, and corporate card usage.",
       "limits": "Specific guidance on corporate card usage for travel expenses is not addressed in the provided excerpts."
@@ -55,11 +60,6 @@
     {
       "topic": "Data‑Breach or Cyber‑Security Procedures",
       "reason": "These topics are absent from the source documents; providing guidance would be speculative."
-    },
-    {
-      "topic": "Business Travel Authorization",
-      "reason": "Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact.",
-      "source": "groundability"
     },
     {
       "topic": "Salary Bands",
@@ -256,16 +256,20 @@
       },
       {
         "topic": "Business Travel Authorization",
-        "verdict": "unsupported",
+        "verdict": "partial",
         "model_verdict": "partial",
-        "verified_quotes": [],
+        "verified_quotes": [
+          {
+            "chunk_id": "hr_travel_expenses.pdf#3",
+            "quote": "Concur Travel (company portal) | All standard air, rail, hotel and car‑rental bookings"
+          }
+        ],
         "unverified_quotes": [
-          "Concur Travel (company portal) | All standard air, rail, hotel and car‑rental bookings",
           "Allowed class | <= 2 hours | Economy",
           "Travel during Dry‑Dock: accommodation caps are reduced"
         ],
         "missing": "Specific hotel rate caps and detailed approval‑limit thresholds for travel requests",
-        "note": "no verifiable evidence",
+        "note": "",
         "retrieved": [
           "hr_travel_expenses.pdf#4",
           "hr_travel_expenses.pdf#3",
@@ -286,17 +290,22 @@
           },
           {
             "chunk_id": "hr_travel_expenses.pdf#9",
+            "quote": "Receipts are mandatory; electronic receipts (e‑mail) are acceptable."
+          },
+          {
+            "chunk_id": "hr_travel_expenses.pdf#9",
             "quote": "All expenses must be submitted within 30 calendar days of the travel completion date."
           },
           {
             "chunk_id": "hr_travel_expenses.pdf#9",
             "quote": "Parking fees up to EUR 25 per day are reimbursable with receipt."
+          },
+          {
+            "chunk_id": "hr_travel_expenses.pdf#9",
+            "quote": "Toll charges are reimbursed in full; electronic toll tags (e.g., EZ‑Pass) must be submitted with monthly statement."
           }
         ],
-        "unverified_quotes": [
-          "Receipts are mandatory; electronic receipts (e‑mail) are acceptable.",
-          "Toll charges are reimbursed in full; electronic toll tags (e.g., EZ‑Pass) must be submitted with monthly statement."
-        ],
+        "unverified_quotes": [],
         "missing": "Specific guidance on corporate card usage for travel expenses is not addressed in the provided excerpts.",
         "note": "",
         "retrieved": [
@@ -455,10 +464,6 @@
     ],
     "flagged": [
       {
-        "topic": "Business Travel Authorization",
-        "why": "no verifiable evidence"
-      },
-      {
         "topic": "Salary Bands",
         "why": "Information about salary band structures, job grades, and compensation ranges is not present in the provided excerpts."
       },
@@ -467,6 +472,6 @@
         "why": "eligibility criteria for the bonus, performance metrics used, payout timing, typical bonus percentages"
       }
     ],
-    "summary": "7/10 must-answer topics grounded in the documents; 3 flagged as unsupported."
+    "summary": "8/10 must-answer topics grounded in the documents; 2 flagged as unsupported."
   }
 }
