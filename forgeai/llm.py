@@ -54,7 +54,12 @@ class Ledger:
 
     @property
     def total_tokens(self) -> int:
-        return sum(c["in"] + c["out"] for c in self.calls)
+        """New (paid) tokens only - cache hits are excluded."""
+        return sum(c["in"] + c["out"] for c in self.calls if not c["stage"].endswith(":cached"))
+
+    @property
+    def cached_tokens(self) -> int:
+        return sum(c["in"] + c["out"] for c in self.calls if c["stage"].endswith(":cached"))
 
     @property
     def elapsed(self) -> float:
@@ -90,8 +95,20 @@ class Ledger:
             s["calls"] += 1
             s["tokens"] += c["in"] + c["out"]
             s["fallback_calls"] += int(c["stage"].endswith(":fallback"))
+        # Which model actually served each role (agent / judge / factory stages), cache hits included,
+        # so the report can say e.g. "the agent ran on the fallback model for 80% of calls".
+        by_role: dict[str, dict] = {}
+        for c in self.calls:
+            stage = c["stage"].split(":")[0]
+            role = "agent" if stage.startswith(("agent", "chat")) else "judge" if stage.startswith(("judge", "evalgen.label_check")) else "factory"
+            r = by_role.setdefault(role, {})
+            r[c["model"]] = r.get(c["model"], 0) + 1
+        cached = sum(1 for c in self.calls if c["stage"].endswith(":cached"))
         return {
             "total_calls": len(self.calls),
+            "cached_calls": cached,
+            "cached_tokens_original": self.cached_tokens,
+            "by_role_model": by_role,
             "total_tokens": self.total_tokens,
             "elapsed_seconds": round(self.elapsed, 1),
             "budget": {"max_total_tokens": self.max_total_tokens, "max_seconds": self.max_seconds},
@@ -542,7 +559,7 @@ class LLM:
                 if path.exists():
                     try:
                         hit = json.loads(path.read_text(encoding="utf-8"))
-                        self.ledger.record(stage + ":cached", model, 0, 0, 0.0)
+                        self.ledger.record(stage + ":cached", model, int(hit.get("in", 0)), int(hit.get("out", 0)), 0.0)
                         return hit["text"]
                     except (OSError, ValueError, KeyError):
                         pass
@@ -563,7 +580,7 @@ class LLM:
                 self.ledger.record(stage_label, model, comp.tokens_in, comp.tokens_out, time.time() - t0)
                 if use_cache and comp.text.strip():
                     try:
-                        self._cache_path(self._cache_key(model, system, messages, max_tokens)).write_text(json.dumps({"text": comp.text}, ensure_ascii=False), encoding="utf-8")
+                        self._cache_path(self._cache_key(model, system, messages, max_tokens)).write_text(json.dumps({"text": comp.text, "in": comp.tokens_in, "out": comp.tokens_out}, ensure_ascii=False), encoding="utf-8")
                     except OSError:
                         pass
                 return comp.text

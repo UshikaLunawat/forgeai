@@ -47,6 +47,10 @@ def build_report(ctx: dict) -> str:
     evalset, canary, tour, ledger = ctx["evalset"], ctx["canaries"], ctx.get("tournament"), ctx["ledger"]
     fails = [r for r in final["results"] if not r["verdict"]["passed"]]
     L = [f"# ForgeAI report - {defn['name']}", ""]
+    agent_models = ledger.get("by_role_model", {}).get("agent", {})
+    if agent_models and defn.get("model") and max(agent_models, key=agent_models.get) != defn.get("model"):
+        main = max(agent_models, key=agent_models.get)
+        L += [f"> **Model note:** the definition names `{defn['model']}` as the agent model, but it hit its free-tier daily quota, so most evaluation calls ran on the fallback `{main}` (see *Cost and models used*). Scores below are for that mix.", ""]
     L += ["## Bottom line", ""]
     L.append(
         f"The generated agent passes **{s['pass_rate']:.0%}** of {s['cases']} generated test cases "
@@ -118,7 +122,21 @@ def build_report(ctx: dict) -> str:
           "- LLM calls are cached on disk, so a re-run reproduces the same answers; run-to-run variance of the model is not measured.",
           "- Retrieval is lexical (BM25); heavy paraphrasing is the main residual failure mode.",
           "- Tool cases only cover the calculator and CSV lookup; weather/date tools are judged on usage, not live values."]
-    L += ["", "## Cost and models used", "", f"{ledger['total_calls']} LLM calls, {ledger['total_tokens']:,} tokens, {ledger['elapsed_seconds']:.0f}s wall clock.", ""]
+    cached = ledger.get("cached_calls", 0)
+    L += ["", "## Cost and models used", "",
+          f"{ledger['total_calls']} LLM calls ({cached} served from the on-disk cache of an earlier interrupted attempt, so not re-paid), "
+          f"{ledger['total_tokens']:,} new tokens, {ledger['elapsed_seconds']:.0f}s wall clock for this invocation."
+          + (f" The cached calls originally cost {ledger.get('cached_tokens_original', 0):,} tokens (where recorded)." if cached else ""), ""]
+    roles = ledger.get("by_role_model", {})
+    if roles:
+        L.append("**Which model actually served each role** (primary model first in config; others are daily-quota fallbacks):")
+        L.append("")
+        for role in ("agent", "judge", "factory"):
+            if roles.get(role):
+                total = sum(roles[role].values())
+                parts = ", ".join(f"`{m}` {n / total:.0%}" for m, n in sorted(roles[role].items(), key=lambda kv: -kv[1]))
+                L.append(f"- **{role}**: {parts}")
+        L.append("")
     by_model = ledger.get("by_model", {})
     if by_model:
         L += ["| Model | Calls | Tokens | Daily-limit fallback calls |", "|---|---|---|---|"]
