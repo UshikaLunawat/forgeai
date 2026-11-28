@@ -41,7 +41,7 @@ def check_topic(llm: LLM, index: BM25Index, topic: dict, k: int = 6) -> dict:
         stage="groundability",
         max_tokens=1200,
     )
-    verified = []
+    verified, unverified = [], []
     for ev in out.get("evidence", []):
         ch = by_id.get(str(ev.get("chunk_id", "")).strip("[] "))
         quote = str(ev.get("quote", ""))
@@ -61,6 +61,7 @@ def check_topic(llm: LLM, index: BM25Index, topic: dict, k: int = 6) -> dict:
         "verdict": verdict,
         "model_verdict": out["verdict"],
         "verified_quotes": verified,
+        "unverified_quotes": unverified,
         "missing": out.get("missing", ""),
         "note": note,
         "retrieved": [c.id for c, _ in hits],
