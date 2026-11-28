@@ -126,7 +126,7 @@ def build_report(ctx: dict) -> str:
     L += ["", "## Cost and models used", "",
           f"{ledger['total_calls']} LLM calls ({cached} served from the on-disk cache of an earlier interrupted attempt, so not re-paid), "
           f"{ledger['total_tokens']:,} new tokens, {ledger['elapsed_seconds']:.0f}s wall clock for this invocation."
-          + (f" The cached calls originally cost {ledger.get('cached_tokens_original', 0):,} tokens (where recorded)." if cached else ""), ""]
+          + ((f" The cached calls originally cost {ledger['cached_tokens_original']:,} tokens." if ledger.get("cached_tokens_original") else " The original token cost of those cached calls was not recorded (cache entries from before token logging was added).") if cached else ""), ""]
     roles = ledger.get("by_role_model", {})
     if roles:
         L.append("**Which model actually served each role** (primary model first in config; others are daily-quota fallbacks):")

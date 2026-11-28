@@ -69,3 +69,9 @@ def test_near_verbatim_tolerates_extraction_noise_but_not_inventions():
     text = "2.3 Claims | All expenses must be submitted within 30 calendar days of the travel completion date."
     assert contains_near_verbatim(text, "All expenses must be submitted within 30 calendar days of travel completion date")
     assert not contains_near_verbatim(text, "Employees get 40 days of paid sabbatical every single year")
+
+
+def test_hyphen_variants_do_not_break_verbatim_quotes():
+    # models often emit non-breaking hyphens (U+2011) where the PDF has a plain hyphen
+    assert contains_verbatim("Travel during Dry-Dock: accommodation caps are reduced", "Travel during Dry-Dock: accommodation caps are reduced")
+    assert contains_verbatim("Allowed class | <= 2 hours | Economy", "Allowed class | = 2 hours | Economy")

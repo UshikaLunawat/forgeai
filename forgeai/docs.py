@@ -173,7 +173,9 @@ def normalize(text: str) -> str:
     """Lowercase, unify quotes/dashes/whitespace - used for verbatim-evidence checks."""
     t = text.lower()
     t = t.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    t = t.replace("–", "-").replace("—", "-").replace(" ", " ")
+    for dash in ("‐", "‑", "‒", "–", "—", "−"):  # all hyphen/dash variants
+        t = t.replace(dash, "-")
+    t = t.replace(" ", " ").replace(" ", " ").replace("≤", "<=").replace("≥", ">=")
     t = re.sub(r"[^\w%$£€.,:/'\-\s]", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
