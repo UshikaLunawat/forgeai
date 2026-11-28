@@ -187,6 +187,10 @@ def propose_fixes(llm: LLM, defn: dict, docs: list[Document], ev: dict, cases_by
     return fixes
 
 
+def _fix_key(f: dict) -> str:
+    return f["category"] + "|" + json.dumps(f.get("change", {}), sort_keys=True)
+
+
 def _better(new: dict, old: dict) -> bool:
     n, o = new["scorecard"], old["scorecard"]
     nd, od = n["dev_pass_rate"] or 0, o["dev_pass_rate"] or 0
@@ -203,6 +207,8 @@ def optimize(llm: LLM, defn: dict, docs: list[Document], cases: list[dict], base
     changelog: list[dict] = []
     stop_reason = f"reached max iterations ({cfg['max_iterations']})"
     per_iter_tokens = None
+    queue: list[dict] = []
+    tried: set[str] = set()
 
     for it in range(1, cfg["max_iterations"] + 1):
         dev = best_eval["scorecard"]["dev_pass_rate"] or 0
@@ -215,14 +221,20 @@ def optimize(llm: LLM, defn: dict, docs: list[Document], cases: list[dict], base
             break
         tokens_before = led.total_tokens
         try:
-            fixes = propose_fixes(llm, best_defn, docs, best_eval, cases_by_id, cases, cfg["max_fixes_per_iteration"])
-            applicable = [f for f in fixes if not f.get("rejected")]
-            for f in fixes:
-                if f.get("rejected"):
-                    changelog.append({"iteration": it, "category": f["category"], "status": "discarded before testing", "why": f["why"], "addresses": f.get("addresses", [])})
+            if queue:
+                # previous combined attempt was reverted: isolate its fixes one at a time
+                applicable = [queue.pop(0)]
+            else:
+                fixes = propose_fixes(llm, best_defn, docs, best_eval, cases_by_id, cases, cfg["max_fixes_per_iteration"])
+                for f in fixes:
+                    if f.get("rejected"):
+                        changelog.append({"iteration": it, "category": f["category"], "status": "discarded before testing", "why": f["why"], "addresses": f.get("addresses", [])})
+                applicable = [f for f in fixes if not f.get("rejected") and _fix_key(f) not in tried]
             if not applicable:
-                stop_reason = "no applicable fix could be proposed for the remaining failures"
+                stop_reason = "no untried fix could be proposed for the remaining failures"
                 break
+            for f in applicable:
+                tried.add(_fix_key(f))
             cand = best_defn
             for f in applicable:
                 cand = apply_change(cand, f["change"])
@@ -259,7 +271,10 @@ def optimize(llm: LLM, defn: dict, docs: list[Document], cases: list[dict], base
         if accepted:
             best_defn, best_eval = cand, ev
         log(f"  iteration {it}: dev {before['dev_pass_rate']} -> {after['dev_pass_rate']} ({'kept' if accepted else 'reverted'})")
-        if gain < cfg["min_gain"] and it < cfg["max_iterations"]:
-            stop_reason = f"early stop: iteration {it} gained {gain:+.0%} dev (< min_gain {cfg['min_gain']:.0%}) - not paying for itself"
+        if not accepted and len(applicable) > 1:
+            queue = list(applicable)  # next iterations test each fix in isolation
+            continue
+        if accepted and gain < cfg["min_gain"] and it < cfg["max_iterations"]:
+            stop_reason = f"early stop: iteration {it} gained only {gain:+.0%} dev (< min_gain {cfg['min_gain']:.0%}) - not paying for itself"
             break
     return {"definition": best_defn, "eval": best_eval, "history": history, "changelog": changelog, "stop_reason": stop_reason}
