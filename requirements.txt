@@ -1,0 +1,6 @@
+# Runtime dependencies for the hosted Streamlit app (Streamlit Community Cloud reads this file).
+pypdf>=4.0
+pyyaml>=6.0
+streamlit>=1.40
+pandas>=2.0
+anthropic>=1.0
