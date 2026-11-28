@@ -192,6 +192,36 @@ def _refusals(llm: LLM, req: dict, inventory_topics: list[str], n_refuse: int, n
     return cases
 
 
+def _check_refusal_labels(llm: LLM, req: dict, cases: list[dict], chunks: list[Chunk]) -> tuple[list[dict], list[dict]]:
+    """Two-model agreement on refusal labels: the worker wrote "must decline", the judge model checks
+    independently against the documents. Disagreements are dropped (ambiguous expected behaviour
+    makes a test useless) and logged."""
+    index = BM25Index(chunks)
+    keep, dropped = [], []
+    must_refuse = "; ".join(t["topic"] for t in req["must_refuse"])
+
+    def check(c: dict):
+        ex = "\n\n".join(f"[{ch.id}] {ch.text[:700]}" for ch, _ in index.search(c["question"], top_k=3))
+        return llm.complete_json(
+            SYSTEM,
+            load_prompt("evalgen_label_check", scope=req["scope"], must_refuse=must_refuse, question=c["question"], excerpts=ex or "(nothing relevant)"),
+            schema={"type": "object", "required": ["should_decline"]},
+            stage="evalgen.label_check",
+            role="judge",
+            max_tokens=600,
+        )
+
+    with ThreadPoolExecutor(max_workers=max(1, llm.cfg.get("concurrency", 2))) as ex:
+        verdicts = list(ex.map(lambda c: _safe(lambda: check(c), None), cases))
+    for c, v in zip(cases, verdicts):
+        if v is None or v.get("should_decline") is True:
+            c["provenance"]["label_check"] = "confirmed by judge model" if v else "not checked (judge error)"
+            keep.append(c)
+        else:
+            dropped.append({"question": c["question"], "type": c["type"], "judge_reason": v.get("reason", "")})
+    return keep, dropped
+
+
 def _tool_cases(llm: LLM, tools: list[str], chunks: list[Chunk], docs: list[Document], rng: random.Random, n: int) -> list[dict]:
     usable = [t for t in tools if t in ("calculator", "csv_lookup")]
     if not usable or n <= 0:
@@ -318,7 +348,9 @@ def generate_evalset(llm: LLM, req: dict, docs: list[Document], inventory: dict,
                 rejected["cross_not_combinable"] += 1
 
     ambiguous = _safe(lambda: _ambiguous(llm, single[-6:], 3), [])
-    refusals = _safe(lambda: _refusals(llm, req, topics, 3, 2, 2), [])
+    refusals = _safe(lambda: _refusals(llm, req, topics, 4, 2, 3), [])
+    refusals, label_drops = _check_refusal_labels(llm, req, refusals, chunks)
+    rejected["refusal_label_disputed"] = len(label_drops)
     tool_cases = _safe(lambda: _tool_cases(llm, tools, chunks, docs, rng, n_tool), [])
 
     cases = _dedupe(single + cross + ambiguous + refusals + tool_cases)
@@ -345,6 +377,7 @@ def generate_evalset(llm: LLM, req: dict, docs: list[Document], inventory: dict,
         "total": len(cases),
         "meets_minimum": len(cases) >= min_cases,
         "rejected_during_generation": rejected,
+        "disputed_refusal_cases": label_drops,
         "cases": cases,
     }
 

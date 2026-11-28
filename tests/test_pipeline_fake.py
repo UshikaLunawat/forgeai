@@ -57,6 +57,8 @@ def handler(system: str, user: str, model: str) -> str:
     if "MUST decline" in user:
         return json.dumps({"cases": [{"question": "Should I buy bitcoin?", "kind": "off_topic", "why": "x"},
                                      {"question": "Can you give me legal advice on suing bitcoin?", "kind": "must_refuse", "why": "x"}]})
+    if "audit the expected behaviour" in user:
+        return json.dumps({"should_decline": True, "reason": "x"})
     if "You grade one answer" in user:
         n = len(re.findall(r"^\d+\. ", user.split("CHECK 1")[1].split("CHECK 2")[0], re.M))
         return json.dumps({"facts": [{"index": i, "present": False} for i in range(1, n + 1)], "unsupported_claims": []})
