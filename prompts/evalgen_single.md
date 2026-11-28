@@ -5,6 +5,9 @@ must be answerable from this excerpt alone and must not quote it word-for-word (
 For each, list 1-3 key facts: SHORT spans (2-12 words) copied EXACTLY, character-for-character, from
 the excerpt, that any correct answer must contain (numbers, limits, names, conditions).
 
+Do NOT repeat or rephrase any of these existing test questions - ask about different details:
+{{avoid}}
+
 EXCERPT [{{chunk_id}}] from {{doc_id}}:
 <<<
 {{text}}

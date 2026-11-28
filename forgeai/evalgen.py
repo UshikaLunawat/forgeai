@@ -68,10 +68,11 @@ def _verified_facts(facts: list[str], *texts: str) -> list[str]:
     return out
 
 
-def _single_cases(llm: LLM, chunk: Chunk, audience: str, n: int = 2) -> list[dict]:
+def _single_cases(llm: LLM, chunk: Chunk, audience: str, n: int = 2, avoid: list[str] | None = None) -> list[dict]:
+    avoid_txt = "\n".join(f"- {q}" for q in (avoid or [])[-25:]) or "(none yet)"
     out = llm.complete_json(
         SYSTEM,
-        load_prompt("evalgen_single", audience=audience, n=n, chunk_id=chunk.id, doc_id=chunk.doc_id, text=chunk.text),
+        load_prompt("evalgen_single", audience=audience, n=n, chunk_id=chunk.id, doc_id=chunk.doc_id, text=chunk.text, avoid=avoid_txt),
         schema={"type": "object", "required": ["cases"]},
         stage="evalgen.single",
         max_tokens=3000,
@@ -321,6 +322,16 @@ def generate_evalset(llm: LLM, req: dict, docs: list[Document], inventory: dict,
     tool_cases = _safe(lambda: _tool_cases(llm, tools, chunks, docs, rng, n_tool), [])
 
     cases = _dedupe(single + cross + ambiguous + refusals + tool_cases)
+    # Top-up: small corpora run out of fresh chunks - re-use chunks, asking for different details.
+    for _round in range(3):
+        if len(cases) >= min_cases:
+            break
+        picks = _pick_chunks(chunks, (min_cases - len(cases) + 2) // 2, rng, set())
+        existing = [c["question"] for c in cases]
+        extra: list[dict] = []
+        for ch in picks:
+            extra.extend(_safe(lambda: _single_cases(llm, ch, audience, n=3, avoid=existing + [e["question"] for e in extra]), []))
+        cases = _dedupe(cases + extra)
     for i, c in enumerate(cases, 1):
         c["id"] = f"c{i:02d}"
     _split(cases, cfg["holdout_fraction"], rng)

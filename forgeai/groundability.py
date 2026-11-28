@@ -73,7 +73,7 @@ def apply_guard(llm: LLM, requirements: dict, chunks: list[Chunk]) -> dict:
     flagged, kept = [], []
     for topic, res in zip(requirements["must_answer"], results):
         if res["verdict"] == "unsupported":
-            why = res["note"] or res["missing"] or "documents do not contain this information"
+            why = res.get("note") or res.get("missing") or "documents do not contain this information"
             flagged.append({"topic": topic["topic"], "why": why})
             requirements["must_refuse"].append(
                 {"topic": topic["topic"], "reason": "Requested in the brief but NOT covered by the documents (groundability guard) - decline and point to the escalation contact.", "source": "groundability"}
