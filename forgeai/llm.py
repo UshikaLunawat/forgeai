@@ -288,7 +288,9 @@ class GroqBackend:
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "ignore")[:500]
                 self._update_limits(model, e.headers)
-                if e.code == 402 or (e.code == 429 and re.search(r"per day|\(TPD\)|\(RPD\)|daily|quota|credit", detail, re.I)):
+                day_left = [e.headers.get(h) for h in ("x-ratelimit-remaining-tokens-day", "x-ratelimit-remaining-requests-day")] if e.headers else []
+                daily = e.code == 402 or (e.code == 429 and (re.search(r"per day|\(TPD\)|\(RPD\)", detail) or "0" in [str(x).strip() for x in day_left if x is not None]))
+                if daily:
                     m = re.search(r"try again in ([\dhms.]+)", detail)
                     err = DailyLimitExceeded(f"{pname} quota exhausted for {model}: {detail[:300]}")
                     err.retry_after = self._parse_duration(m.group(1)) if m else 3600.0
