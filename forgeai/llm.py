@@ -82,12 +82,21 @@ class Ledger:
             s["tokens_in"] += c["in"]
             s["tokens_out"] += c["out"]
             s["seconds"] = round(s["seconds"] + c["seconds"], 2)
+        by_model: dict[str, dict] = {}
+        for c in self.calls:
+            if c["stage"].endswith(":cached"):
+                continue
+            s = by_model.setdefault(c["model"], {"calls": 0, "tokens": 0, "fallback_calls": 0})
+            s["calls"] += 1
+            s["tokens"] += c["in"] + c["out"]
+            s["fallback_calls"] += int(c["stage"].endswith(":fallback"))
         return {
             "total_calls": len(self.calls),
             "total_tokens": self.total_tokens,
             "elapsed_seconds": round(self.elapsed, 1),
             "budget": {"max_total_tokens": self.max_total_tokens, "max_seconds": self.max_seconds},
             "by_stage": by_stage,
+            "by_model": by_model,
         }
 
 
@@ -223,7 +232,11 @@ class GroqBackend:
                 detail = e.read().decode("utf-8", "ignore")[:500]
                 self._update_limits(model, e.headers)
                 if e.code == 429 and re.search(r"per day|\(TPD\)|\(RPD\)", detail):
-                    raise DailyLimitExceeded(f"Groq daily limit reached for {model}: {detail[:300]}") from e
+                    m = re.search(r"try again in ([\dhms.]+)", detail)
+                    err = DailyLimitExceeded(f"Groq daily limit reached for {model}: {detail[:300]}")
+                    err.retry_after = self._parse_duration(m.group(1)) if m else 3600.0
+                    err.model = model
+                    raise err from e
                 if e.code in (429, 500, 502, 503, 504) and attempt < attempts - 1:
                     m = re.search(r"try again in ([\dhms.]+)", detail)
                     retry_after = e.headers.get("retry-after")
@@ -410,15 +423,25 @@ class LLM:
         self.ledger = ledger or Ledger(
             max_total_tokens=cfg["budget"]["max_total_tokens"], max_seconds=cfg["budget"]["max_seconds"]
         )
+        self._exhausted: dict[str, float] = {}  # model -> time its daily quota frees up
 
-    def model_for(self, role: str) -> tuple[str, str | None]:
+    def models_for(self, role: str) -> list[tuple[str, str | None]]:
+        """Ordered model pool for a role: the primary model first, then daily-limit fallbacks.
+        Config values may be a single model or a list."""
         models = self.cfg["models"]
         m = models.get(self.backend.name) or models.get("fake")
         if role == "judge":
-            return m["judge"], m.get("judge_effort")
-        if role == "agent":  # the generated agent; defaults to the worker model
-            return m.get("agent") or m["worker"], m.get("agent_effort", m.get("worker_effort"))
-        return m["worker"], m.get("worker_effort")
+            names, effort = m["judge"], m.get("judge_effort")
+        elif role == "agent":  # the generated agent; defaults to the worker model
+            names, effort = m.get("agent") or m["worker"], m.get("agent_effort", m.get("worker_effort"))
+        else:
+            names, effort = m["worker"], m.get("worker_effort")
+        names = names if isinstance(names, list) else [names]
+        efforts = m.get("fallback_efforts", {})
+        return [(n, effort if i == 0 else efforts.get(n, "low" if "gpt-oss" in n else None)) for i, n in enumerate(names)]
+
+    def model_for(self, role: str) -> tuple[str, str | None]:
+        return self.models_for(role)[0]
 
     # ------------------------------------------------------------------ disk cache
     def _cache_path(self, key: str):
@@ -448,27 +471,47 @@ class LLM:
     ) -> str:
         if enforce_budget:
             self.ledger.check()
-        model, effort = self.model_for(role)
         messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
         use_cache = self.cfg.get("cache") and self.backend.name != "fake"
+        pool = self.models_for(role)
+        # Cache hit on any model of the pool counts (an earlier run may have used a fallback).
         if use_cache:
-            path = self._cache_path(self._cache_key(model, system, messages, max_tokens))
-            if path.exists():
+            for model, _ in pool:
+                path = self._cache_path(self._cache_key(model, system, messages, max_tokens))
+                if path.exists():
+                    try:
+                        hit = json.loads(path.read_text(encoding="utf-8"))
+                        self.ledger.record(stage + ":cached", model, 0, 0, 0.0)
+                        return hit["text"]
+                    except (OSError, ValueError, KeyError):
+                        pass
+        max_wait = float(self.cfg.get("daily_limit_max_wait", 900))
+        while True:
+            last_err = None
+            for model, effort in pool:
+                if self._exhausted.get(model, 0) > time.time():
+                    continue
+                t0 = time.time()
                 try:
-                    hit = json.loads(path.read_text(encoding="utf-8"))
-                    self.ledger.record(stage + ":cached", model, 0, 0, 0.0)
-                    return hit["text"]
-                except (OSError, ValueError, KeyError):
-                    pass
-        t0 = time.time()
-        comp = self.backend.complete(system, messages, model, max_tokens, effort)
-        self.ledger.record(stage, model, comp.tokens_in, comp.tokens_out, time.time() - t0)
-        if use_cache and comp.text.strip():
-            try:
-                path.write_text(json.dumps({"text": comp.text}, ensure_ascii=False), encoding="utf-8")
-            except OSError:
-                pass
-        return comp.text
+                    comp = self.backend.complete(system, messages, model, max_tokens, effort)
+                except DailyLimitExceeded as e:
+                    self._exhausted[model] = time.time() + getattr(e, "retry_after", 3600)
+                    last_err = e
+                    continue
+                stage_label = stage if model == pool[0][0] else f"{stage}:fallback"
+                self.ledger.record(stage_label, model, comp.tokens_in, comp.tokens_out, time.time() - t0)
+                if use_cache and comp.text.strip():
+                    try:
+                        self._cache_path(self._cache_key(model, system, messages, max_tokens)).write_text(json.dumps({"text": comp.text}, ensure_ascii=False), encoding="utf-8")
+                    except OSError:
+                        pass
+                return comp.text
+            # every model in the pool is at its daily cap: wait if it frees up soon, else stop
+            soonest = min(self._exhausted.get(m, 0) for m, _ in pool) - time.time()
+            if soonest <= max_wait:
+                time.sleep(max(1.0, soonest) + 1)
+                continue
+            raise last_err or DailyLimitExceeded(f"all models for role '{role}' are at their daily limit")
 
     def complete_json(
         self,

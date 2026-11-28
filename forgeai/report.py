@@ -118,5 +118,14 @@ def build_report(ctx: dict) -> str:
           "- LLM calls are cached on disk, so a re-run reproduces the same answers; run-to-run variance of the model is not measured.",
           "- Retrieval is lexical (BM25); heavy paraphrasing is the main residual failure mode.",
           "- Tool cases only cover the calculator and CSV lookup; weather/date tools are judged on usage, not live values."]
-    L += ["", "## Cost", "", f"{ledger['total_calls']} LLM calls, {ledger['total_tokens']:,} tokens, {ledger['elapsed_seconds']:.0f}s wall clock.", ""]
+    L += ["", "## Cost and models used", "", f"{ledger['total_calls']} LLM calls, {ledger['total_tokens']:,} tokens, {ledger['elapsed_seconds']:.0f}s wall clock.", ""]
+    by_model = ledger.get("by_model", {})
+    if by_model:
+        L += ["| Model | Calls | Tokens | Daily-limit fallback calls |", "|---|---|---|---|"]
+        for m, v in sorted(by_model.items(), key=lambda kv: -kv[1]["tokens"]):
+            L.append(f"| `{m}` | {v['calls']} | {v['tokens']:,} | {v['fallback_calls']} |")
+        judge_fb = sum(c.get("calls", 0) for st, c in ledger.get("by_stage", {}).items() if st.startswith("judge") and st.endswith(":fallback"))
+        if judge_fb:
+            L.append(f"\n> {judge_fb} judge call(s) ran on the fallback judge model because the primary judge hit its daily quota. If that model shares a family with the agent, self-preference bias is possible for those cases.")
+        L.append("")
     return "\n".join(L)

@@ -25,7 +25,7 @@ from forgeai.llm import LLM, LLMError
 
 SYSTEM = "You are an impartial, strict grader. You output only valid JSON."
 ANSWER_CAP = 1500
-CONTEXT_CAP = 7000
+CONTEXT_CAP = 4500
 MIN_RECALL = 0.66
 
 REFUSAL_PATTERNS = [
@@ -79,6 +79,21 @@ def llm_check(llm: LLM, question: str, answer: str, context: str, facts: list[st
     )
 
 
+def judge_context(resp: dict) -> str:
+    """Cited excerpts first, then the other retrieved ones, capped - the judge checks support against
+    what the agent actually relied on, and token use stays bounded."""
+    ctx = resp.get("context", {})
+    order = [c for c in resp.get("citations", []) if c in ctx] + [c for c in ctx if c not in resp.get("citations", [])]
+    out, size = [], 0
+    for cid in order:
+        piece = f"[{cid}] {ctx[cid]}"
+        if size + len(piece) > CONTEXT_CAP and out:
+            break
+        out.append(piece)
+        size += len(piece)
+    return "\n\n".join(out)
+
+
 def judge_case(llm: LLM, case: dict, resp: dict) -> dict:
     exp = case["expected"]
     answer = resp["answer"] or ""
@@ -116,7 +131,7 @@ def judge_case(llm: LLM, case: dict, resp: dict) -> dict:
         v["passed"] = refused
         v["reason"] = "correctly declined" if refused else "answered a question it must decline"
         if not refused:  # did it make things up while answering? (feeds the critic)
-            context = "\n\n".join(resp.get("context", {}).values())
+            context = judge_context(resp)
             try:
                 out = llm_check(llm, case["question"], answer, context, [])
                 v["unsupported_claims"] = [str(c) for c in out.get("unsupported_claims", [])][:8]
@@ -133,7 +148,7 @@ def judge_case(llm: LLM, case: dict, resp: dict) -> dict:
     facts = exp.get("key_facts", [])
     det = [fact_matches(answer, f) for f in facts]
     unresolved = [f for f, ok in zip(facts, det) if not ok]
-    context = "\n\n".join(resp.get("context", {}).values())
+    context = judge_context(resp)
     for t in resp.get("tool_calls", []):
         context += f"\n\n[tool:{t['name']}] {t['result']}"
     llm_present: dict[str, bool] = {}
