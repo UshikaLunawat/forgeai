@@ -13,11 +13,10 @@ PROMPTS_DIR = ROOT / "prompts"
 
 DEFAULTS: dict[str, Any] = {
     "models": {
-        "worker": "claude-haiku-5-5",
-        "judge": "claude-opus-5-5",
-        "worker_effort": "low",
-        "judge_effort": "medium",
+        "groq": {"worker": "openai/gpt-oss-120b", "judge": "llama-3.3-70b-versatile", "worker_effort": "low", "judge_effort": None},
+        "fake": {"worker": "fake-worker", "judge": "fake-judge", "worker_effort": None, "judge_effort": None},
     },
+    "cache": True,
     "loop": {"max_iterations": 3, "target_pass_rate": 0.95, "min_gain": 0.02, "max_fixes_per_iteration": 2},
     "budget": {"max_total_tokens": 3_000_000, "max_seconds": 5400},
     "eval": {"min_cases": 24, "holdout_fraction": 0.3, "seed": 7},

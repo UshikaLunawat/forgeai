@@ -1,7 +1,8 @@
-"""LLM access layer.
+﻿"""LLM access layer.
 
 One interface (`LLM.complete` / `LLM.complete_json`) over interchangeable backends:
 
+* GroqBackend      - Groq's OpenAI-compatible endpoint for open models (GROQ_API_KEY). Default.
 * AnthropicBackend - the official `anthropic` SDK (ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN).
 * ClaudeCLIBackend  - drives the Claude Code CLI headlessly (`claude -p`), for a
                       CLAUDE_CODE_OAUTH_TOKEN subscription token.
@@ -127,6 +128,69 @@ class AnthropicBackend:
         return Completion(text, resp.usage.input_tokens, resp.usage.output_tokens)
 
 
+class GroqBackend:
+    """Groq's OpenAI-compatible chat completions endpoint (open models, e.g. openai/gpt-oss-120b).
+
+    Plain HTTP (urllib) so there is no extra dependency. Handles 429/5xx with Retry-After backoff,
+    which matters on the free tier's tokens-per-minute limits.
+    """
+
+    name = "groq"
+    URL = "https://api.groq.com/openai/v1/chat/completions"
+
+    def __init__(self) -> None:
+        self.key = os.environ.get("GROQ_API_KEY", "")
+        if not self.key:
+            raise LLMError("GROQ_API_KEY is not set")
+
+    def complete(self, system: str, messages: list[dict], model: str, max_tokens: int, effort: str | None) -> Completion:
+        import urllib.error
+        import urllib.request
+
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": "system", "content": system}] + messages,
+            "max_completion_tokens": max_tokens,
+        }
+        if effort and "gpt-oss" in model:
+            body["reasoning_effort"] = effort  # low | medium | high
+        data = json.dumps(body).encode("utf-8")
+        delay = 5.0
+        for attempt in range(8):
+            req = urllib.request.Request(
+                self.URL,
+                data=data,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self.key}",
+                    "User-Agent": "forgeai/0.1",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    payload = json.loads(r.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "ignore")[:400]
+                if e.code in (429, 500, 502, 503, 504) and attempt < 7:
+                    retry_after = e.headers.get("retry-after")
+                    wait = float(retry_after) if retry_after and retry_after.replace(".", "").isdigit() else delay
+                    time.sleep(min(wait + 0.5, 90))
+                    delay = min(delay * 2, 60)
+                    continue
+                raise LLMError(f"Groq HTTP {e.code}: {detail}") from e
+            except (urllib.error.URLError, TimeoutError) as e:
+                if attempt < 7:
+                    time.sleep(delay)
+                    delay = min(delay * 2, 60)
+                    continue
+                raise LLMError(f"Groq connection error: {e}") from e
+        choice = payload["choices"][0]
+        text = choice["message"].get("content") or ""
+        usage = payload.get("usage") or {}
+        return Completion(text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)))
+
+
 class ClaudeCLIBackend:
     """Headless Claude Code (`claude -p`). Used when only a subscription OAuth token is available."""
 
@@ -177,6 +241,8 @@ class FakeBackend:
 
 def detect_backend() -> tuple[str, str]:
     """Return (backend_name, explanation) without revealing any secret."""
+    if os.environ.get("GROQ_API_KEY"):
+        return "groq", "GROQ_API_KEY found; using Groq-hosted open models"
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         key = os.environ.get("ANTHROPIC_API_KEY") or ""
         if key.startswith("sk-ant-oat"):
@@ -184,11 +250,13 @@ def detect_backend() -> tuple[str, str]:
         return "anthropic-sdk", "API credential found in environment"
     if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         return "claude-code-cli", "CLAUDE_CODE_OAUTH_TOKEN found; using the Claude Code CLI headlessly"
-    return "none", "no Claude credential found (set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN)"
+    return "none", "no LLM credential found (set GROQ_API_KEY, or ANTHROPIC_API_KEY / CLAUDE_CODE_OAUTH_TOKEN)"
 
 
 def make_backend(name: str | None = None):
     name = name or os.environ.get("FORGEAI_BACKEND") or detect_backend()[0]
+    if name == "groq":
+        return GroqBackend()
     if name == "anthropic-sdk":
         return AnthropicBackend()
     if name == "claude-code-cli":
@@ -288,10 +356,27 @@ class LLM:
         )
 
     def model_for(self, role: str) -> tuple[str, str | None]:
-        m = self.cfg["models"]
+        models = self.cfg["models"]
+        m = models.get(self.backend.name) or models.get("fake")
         if role == "judge":
             return m["judge"], m.get("judge_effort")
         return m["worker"], m.get("worker_effort")
+
+    # ------------------------------------------------------------------ disk cache
+    def _cache_path(self, key: str):
+        from pathlib import Path
+
+        from forgeai.config import ROOT
+
+        d = Path(self.cfg.get("cache_dir") or ROOT / ".forgeai_cache")
+        d.mkdir(parents=True, exist_ok=True)
+        return d / f"{key}.json"
+
+    def _cache_key(self, model: str, system: str, messages: list[dict], max_tokens: int) -> str:
+        import hashlib
+
+        blob = json.dumps([self.backend.name, model, system, messages, max_tokens], sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
 
     def complete(
         self,
@@ -307,9 +392,24 @@ class LLM:
             self.ledger.check()
         model, effort = self.model_for(role)
         messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
+        use_cache = self.cfg.get("cache") and self.backend.name != "fake"
+        if use_cache:
+            path = self._cache_path(self._cache_key(model, system, messages, max_tokens))
+            if path.exists():
+                try:
+                    hit = json.loads(path.read_text(encoding="utf-8"))
+                    self.ledger.record(stage + ":cached", model, 0, 0, 0.0)
+                    return hit["text"]
+                except (OSError, ValueError, KeyError):
+                    pass
         t0 = time.time()
         comp = self.backend.complete(system, messages, model, max_tokens, effort)
         self.ledger.record(stage, model, comp.tokens_in, comp.tokens_out, time.time() - t0)
+        if use_cache and comp.text.strip():
+            try:
+                path.write_text(json.dumps({"text": comp.text}, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
         return comp.text
 
     def complete_json(

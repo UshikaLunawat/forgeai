@@ -1,12 +1,31 @@
 # ForgeAI configuration. Every value can be overridden from the CLI where noted.
 
+# Model roles per backend. The backend is auto-detected from the environment
+# (GROQ_API_KEY -> groq; ANTHROPIC_API_KEY -> anthropic-sdk; CLAUDE_CODE_OAUTH_TOKEN -> claude-code-cli)
+# or forced with FORGEAI_BACKEND.
+#   worker: every factory stage and the generated agent itself (small/open model)
+#   judge:  scores the agent; deliberately a DIFFERENT model family (self-preference defence)
 models:
-  # Small model for every factory stage and for the generated agent itself.
-  worker: claude-haiku-5-5
-  # Judge is a *different* model than the agent it grades (self-preference defence).
-  judge: claude-opus-5-5
-  worker_effort: low
-  judge_effort: medium
+  groq:
+    worker: openai/gpt-oss-120b
+    judge: llama-3.3-70b-versatile
+    worker_effort: low
+    judge_effort: null
+  anthropic-sdk:
+    worker: claude-haiku-5-5
+    judge: claude-opus-5-5
+    worker_effort: low
+    judge_effort: medium
+  claude-code-cli:
+    worker: claude-haiku-5-5
+    judge: claude-opus-5-5
+    worker_effort: null
+    judge_effort: null
+  fake:
+    worker: fake-worker
+    judge: fake-judge
+    worker_effort: null
+    judge_effort: null
 
 loop:
   max_iterations: 3          # hard cap from the assignment
@@ -16,7 +35,7 @@ loop:
 
 budget:
   max_total_tokens: 3000000  # whole run, all stages (CLI: --budget-tokens)
-  max_seconds: 5400          # whole run wall clock (CLI: --budget-seconds)
+  max_seconds: 7200          # whole run wall clock (CLI: --budget-seconds)
 
 eval:
   min_cases: 24
@@ -25,6 +44,7 @@ eval:
 
 tournament:
   candidates: 3
-  sample_cases: 12
+  sample_cases: 10
 
-concurrency: 4
+concurrency: 2               # free-tier rate limits make high parallelism counter-productive
+cache: true                  # disk cache of LLM calls (.forgeai_cache) so interrupted runs resume cheaply
