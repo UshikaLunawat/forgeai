@@ -71,7 +71,15 @@ def synth_demo(llm: LLM, name: str, spec: dict) -> None:
         md = md.strip().removeprefix("```markdown").removeprefix("```").removesuffix("```").strip()
         (out / "source_markdown").mkdir(exist_ok=True)
         (out / "source_markdown" / (Path(d["file"]).stem + ".md")).write_text(md + "\n", encoding="utf-8")
-        md_to_pdf(md, docs / d["file"])
+        ext = Path(d["file"]).suffix.lower()
+        if ext == ".pdf":
+            md_to_pdf(md, docs / d["file"])
+        elif ext == ".txt":  # plain text: strip Markdown syntax
+            plain = re.sub(r"^#+\s*", "", md, flags=re.M)
+            plain = re.sub(r"\*\*(.+?)\*\*", r"\1", plain)
+            (docs / d["file"]).write_text(plain + "\n", encoding="utf-8")
+        else:
+            (docs / d["file"]).write_text(md + "\n", encoding="utf-8")
         print(f"  wrote {docs / d['file']} ({len(md.split())} words)")
     if "csv" in spec:
         c = spec["csv"]
@@ -94,8 +102,10 @@ def render_only(names: list[str]) -> None:
     for n in names:
         src = ROOT / "demos" / n / "source_markdown"
         for md in sorted(src.glob("*.md")):
-            md_to_pdf(md.read_text(encoding="utf-8"), ROOT / "demos" / n / "docs" / (md.stem + ".pdf"))
-            print(f"  re-rendered {md.stem}.pdf")
+            target = ROOT / "demos" / n / "docs" / (md.stem + ".pdf")
+            if target.exists():
+                md_to_pdf(md.read_text(encoding="utf-8"), target)
+                print(f"  re-rendered {md.stem}.pdf")
 
 
 def main() -> None:
