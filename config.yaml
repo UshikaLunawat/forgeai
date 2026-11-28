@@ -1,0 +1,30 @@
+# ForgeAI configuration. Every value can be overridden from the CLI where noted.
+
+models:
+  # Small model for every factory stage and for the generated agent itself.
+  worker: claude-haiku-5-5
+  # Judge is a *different* model than the agent it grades (self-preference defence).
+  judge: claude-opus-5-5
+  worker_effort: low
+  judge_effort: medium
+
+loop:
+  max_iterations: 3          # hard cap from the assignment
+  target_pass_rate: 0.95     # stop early once the dev split reaches this
+  min_gain: 0.02             # stop early when an iteration gains less than this (budget stretch goal)
+  max_fixes_per_iteration: 2
+
+budget:
+  max_total_tokens: 3000000  # whole run, all stages (CLI: --budget-tokens)
+  max_seconds: 5400          # whole run wall clock (CLI: --budget-seconds)
+
+eval:
+  min_cases: 24
+  holdout_fraction: 0.3      # never shown to the optimizer; reported separately
+  seed: 7
+
+tournament:
+  candidates: 3
+  sample_cases: 12
+
+concurrency: 4
