@@ -10,3 +10,4 @@ venv/
 .streamlit/secrets.toml
 scratch/
 .forgeai_cache/
+scratch_*.log
