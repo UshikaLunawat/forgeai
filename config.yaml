@@ -53,6 +53,6 @@ tournament:
   candidates: 3
   sample_cases: 6
 
-concurrency: 2               # free-tier rate limits make high parallelism counter-productive
+concurrency: 3               # free-tier rate limits make high parallelism counter-productive
 daily_limit_max_wait: 900    # seconds to wait for a daily quota to free up before stopping
 cache: true                  # disk cache of LLM calls (.forgeai_cache) so interrupted runs resume cheaply
