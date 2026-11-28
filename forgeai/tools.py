@@ -220,7 +220,7 @@ REGISTRY: dict[str, ToolSpec] = {
         "current_date",
         "Today's date and weekday; optionally days until a YYYY-MM-DD date or the date after adding N days.",
         {"days_until": "optional YYYY-MM-DD", "add_days": "optional integer"},
-        ["today", "current date", "deadline", "days until", "how many days", "expiry", "expire", "due date", "how long until", "this week", "notice period", "by when", "date"],
+        ["today", "current date", "deadline", "days until", "how many days", "expiry", "expire", "due date", "how long until", "this week", "notice period", "by when", "what date", "which date"],
         _always,
         _current_date,
     ),
@@ -228,8 +228,9 @@ REGISTRY: dict[str, ToolSpec] = {
 
 
 def signal_hits(tool: ToolSpec, text: str) -> list[str]:
+    # Word-start boundary so "date" does not fire on "update" (prefixes like "prorat" still match).
     low = text.lower()
-    return [s for s in tool.need_signals if s in low]
+    return [s for s in tool.need_signals if re.search(r"(?<![a-z])" + re.escape(s), low)]
 
 
 def tool_manifest(names: list[str]) -> str:
