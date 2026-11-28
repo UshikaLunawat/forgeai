@@ -75,7 +75,7 @@ def llm_check(llm: LLM, question: str, answer: str, context: str, facts: list[st
         schema={"type": "object", "required": ["facts", "unsupported_claims"]},
         stage=stage,
         role="judge",
-        max_tokens=2000,
+        max_tokens=1000,
     )
 
 

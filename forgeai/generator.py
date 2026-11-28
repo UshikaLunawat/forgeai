@@ -88,7 +88,7 @@ def select_tools(llm: LLM, req: dict, docs: list[Document]) -> dict:
         ),
         schema=TOOLS_SCHEMA,
         stage="generator.tools",
-        max_tokens=2500,
+        max_tokens=1500,
     )
     proposals = {d["tool"]: d for d in out["decisions"] if d.get("tool") in REGISTRY}
     need_text = " ".join(
@@ -173,7 +173,7 @@ def prompt_candidates(llm: LLM, req: dict, n: int) -> list[dict]:
         load_prompt("generator_prompt", n=n, agent_name=req["agent_name"], scope=req["scope"], audience=req["audience"], tone=req["tone"]),
         schema=PROMPT_SCHEMA,
         stage="generator.prompt",
-        max_tokens=5000,
+        max_tokens=3000,
     )
     cands = out["candidates"][:n]
     if not cands:
@@ -187,7 +187,7 @@ def build_definition(req: dict, docs: list[Document], tools: dict, candidate: di
         "name": req["agent_name"],
         "created": dt.datetime.now().isoformat(timespec="seconds"),
         "brief": req.get("brief", ""),
-        "model": llm.model_for("worker")[0],
+        "model": llm.model_for("agent")[0],
         "backend": llm.backend.name,
         "prompt_candidate": candidate["label"],
         "prompt_sections": {

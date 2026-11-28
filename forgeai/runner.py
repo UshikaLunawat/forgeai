@@ -53,7 +53,7 @@ class Agent:
         tool_calls: list[dict] = []
         final, raw, errors = None, "", []
         for step in range(MAX_TOOL_STEPS + 2):
-            raw = self.llm.complete(system, messages, stage=stage, max_tokens=4000, enforce_budget=enforce_budget)
+            raw = self.llm.complete(system, messages, stage=stage, role="agent", max_tokens=1500, enforce_budget=enforce_budget)
             try:
                 data = extract_json(raw)
             except ValueError:

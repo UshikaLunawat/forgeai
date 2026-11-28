@@ -91,7 +91,7 @@ def _retrieval_fix(llm: LLM, defn: dict, docs: list[Document], ids: list[str], c
             ex_lines.append(f"QUESTION: {c['question']}\nPASSAGE THAT SHOULD BE FOUND: {passages[0]}")
     if not ex_lines:
         return None
-    out = llm.complete_json(SYSTEM, load_prompt("optimizer_expansion", examples="\n\n".join(ex_lines)), schema={"type": "object", "required": ["expansions"]}, stage="optimizer.expansion", max_tokens=2000)
+    out = llm.complete_json(SYSTEM, load_prompt("optimizer_expansion", examples="\n\n".join(ex_lines)), schema={"type": "object", "required": ["expansions"]}, stage="optimizer.expansion", max_tokens=1500)
     corpus = normalize(" ".join(d.text for d in docs))
     questions = normalize(" ".join(cases[i]["question"] for i in ids))
     clean: dict[str, list[str]] = {}
@@ -126,7 +126,7 @@ def _prompt_fix(llm: LLM, defn: dict, key: str, ids: list[str], cases: dict, res
         ),
         schema={"type": "object", "required": ["rule"]},
         stage="optimizer.rule",
-        max_tokens=2000,
+        max_tokens=1500,
     )
     rule = " ".join(str(out.get("rule", "")).split())
     if not rule:

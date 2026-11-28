@@ -63,7 +63,7 @@ def build_inventory(llm: LLM, docs: list[Document], skipped: list[str]) -> dict:
             load_prompt("intake_inventory", doc_id=d.id, kind=d.kind, excerpt=_excerpt(d)),
             schema=INVENTORY_SCHEMA,
             stage="intake.inventory",
-            max_tokens=3000,
+            max_tokens=1500,
         )
         entry = {"doc_id": d.id, "kind": d.kind, "words": d.words, "sha256": d.sha256, **info}
         if d.table is not None:
@@ -99,7 +99,7 @@ def interview(
         load_prompt("intake_questions", brief=brief, inventory=inventory_text(inventory), max_questions=MAX_QUESTIONS),
         schema=QUESTIONS_SCHEMA,
         stage="intake.questions",
-        max_tokens=3000,
+        max_tokens=1500,
     )
     questions = out["questions"][:MAX_QUESTIONS]  # hard cap even if the model over-asks
     qa = []
@@ -122,7 +122,7 @@ def write_requirements(llm: LLM, brief: str, qa: list[dict], inventory: dict) ->
         load_prompt("intake_requirements", brief=brief, qa=qa_text, inventory=inventory_text(inventory)),
         schema=REQUIREMENTS_SCHEMA,
         stage="intake.requirements",
-        max_tokens=5000,
+        max_tokens=3000,
     )
     req["brief"] = brief
     req["clarifications"] = qa

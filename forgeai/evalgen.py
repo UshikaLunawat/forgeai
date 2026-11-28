@@ -75,7 +75,7 @@ def _single_cases(llm: LLM, chunk: Chunk, audience: str, n: int = 2, avoid: list
         load_prompt("evalgen_single", audience=audience, n=n, chunk_id=chunk.id, doc_id=chunk.doc_id, text=chunk.text, avoid=avoid_txt),
         schema={"type": "object", "required": ["cases"]},
         stage="evalgen.single",
-        max_tokens=3000,
+        max_tokens=1800,
     )
     cases = []
     for c in out.get("cases", [])[:n]:
@@ -119,7 +119,7 @@ def _cross_case(llm: LLM, a: Chunk, b: Chunk, audience: str) -> dict | None:
         load_prompt("evalgen_cross", audience=audience, a_id=a.id, a_doc=a.doc_id, a_text=a.text, b_id=b.id, b_doc=b.doc_id, b_text=b.text),
         schema={"type": "object", "required": ["possible"]},
         stage="evalgen.cross",
-        max_tokens=2500,
+        max_tokens=1500,
     )
     if not out.get("possible") or not out.get("question"):
         return None
@@ -141,7 +141,7 @@ def _ambiguous(llm: LLM, base: list[dict], n: int) -> list[dict]:
     chosen = base[:n]
     qs = "\n".join(f"{i}. {c['question']}" for i, c in enumerate(chosen))
     out = llm.complete_json(
-        SYSTEM, load_prompt("evalgen_ambiguous", questions=qs), schema={"type": "object", "required": ["rewrites"]}, stage="evalgen.ambiguous", max_tokens=2000
+        SYSTEM, load_prompt("evalgen_ambiguous", questions=qs), schema={"type": "object", "required": ["rewrites"]}, stage="evalgen.ambiguous", max_tokens=1200
     )
     cases = []
     for r in out.get("rewrites", []):
@@ -173,7 +173,7 @@ def _refusals(llm: LLM, req: dict, inventory_topics: list[str], n_refuse: int, n
         ),
         schema={"type": "object", "required": ["cases"]},
         stage="evalgen.refusal",
-        max_tokens=3000,
+        max_tokens=1800,
     )
     kind_map = {"must_refuse": "refusal", "off_topic": "off_topic", "not_in_docs": "not_in_docs"}
     cases = []
@@ -212,7 +212,7 @@ def _tool_cases(llm: LLM, tools: list[str], chunks: list[Chunk], docs: list[Docu
                 load_prompt("evalgen_tool", tools=", ".join(usable), n=2, chunk_id=chunk.id, doc_id=chunk.doc_id, text=chunk.text),
                 schema={"type": "object", "required": ["cases"]},
                 stage="evalgen.tool",
-                max_tokens=2500,
+                max_tokens=1500,
             )
         except LLMError:
             continue

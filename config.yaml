@@ -7,10 +7,14 @@
 #   judge:  scores the agent; deliberately a DIFFERENT model family (self-preference defence)
 models:
   groq:
-    worker: openai/gpt-oss-120b
-    judge: qwen/qwen3.8-27b       # different family from the worker (self-preference defence)
+    # Each model has its own free-tier quota (8k tokens/min, 1k requests/day), so the three roles
+    # are spread over three models.
+    worker: openai/gpt-oss-120b   # factory stages (intake, generation, eval writing, optimizer)
+    agent: openai/gpt-oss-20b     # the generated agent - deliberately small and imperfect
+    judge: qwen/qwen3.8-27b       # different family from the agent (self-preference defence)
     worker_effort: low
-    judge_effort: null
+    agent_effort: low
+    judge_effort: none            # qwen3 thinking off: binary checks, saves tokens
   anthropic-sdk:
     worker: claude-haiku-5-5
     judge: claude-opus-5-5
@@ -44,7 +48,7 @@ eval:
 
 tournament:
   candidates: 3
-  sample_cases: 10
+  sample_cases: 8
 
 concurrency: 2               # free-tier rate limits make high parallelism counter-productive
 cache: true                  # disk cache of LLM calls (.forgeai_cache) so interrupted runs resume cheaply

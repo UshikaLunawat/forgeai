@@ -39,7 +39,7 @@ def check_topic(llm: LLM, index: BM25Index, topic: dict, k: int = 6) -> dict:
         load_prompt("groundability", topic=topic["topic"], description=topic.get("description", ""), excerpts=excerpts),
         schema=SCHEMA,
         stage="groundability",
-        max_tokens=3000,
+        max_tokens=1200,
     )
     verified = []
     for ev in out.get("evidence", []):

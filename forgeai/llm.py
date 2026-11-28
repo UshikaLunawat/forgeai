@@ -1,4 +1,4 @@
-﻿"""LLM access layer.
+"""LLM access layer.
 
 One interface (`LLM.complete` / `LLM.complete_json`) over interchangeable backends:
 
@@ -29,6 +29,10 @@ class BudgetExceeded(RuntimeError):
 
 class LLMError(RuntimeError):
     pass
+
+
+class DailyLimitExceeded(BudgetExceeded):
+    """Provider's per-day quota is used up: retrying today is pointless, stop like a budget stop."""
 
 
 # --------------------------------------------------------------------------- ledger / budget
@@ -143,7 +147,42 @@ class GroqBackend:
         if not self.key:
             raise LLMError("GROQ_API_KEY is not set")
 
+    # Per-model view of the server's token bucket, updated from x-ratelimit-* response headers.
+    _limits: dict[str, dict] = {}
+    _locks: dict[str, threading.Lock] = {}
+    _guard = threading.Lock()
+
+    @staticmethod
+    def _parse_duration(s: str | None) -> float:
+        """'16.454s', '1m26.4s', '247ms', '2h3m' -> seconds."""
+        if not s:
+            return 0.0
+        total = 0.0
+        for num, unit in __import__("re").findall(r"([\d.]+)(ms|h|m|s)", s):
+            total += float(num) * {"ms": 0.001, "s": 1, "m": 60, "h": 3600}[unit]
+        return total
+
+    def _wait_for_capacity(self, model: str, need: int) -> None:
+        with GroqBackend._guard:
+            lock = GroqBackend._locks.setdefault(model, threading.Lock())
+        with lock:
+            st = GroqBackend._limits.get(model)
+            if st and st["remaining"] < need and time.time() < st["reset_at"]:
+                time.sleep(max(0.0, st["reset_at"] - time.time()) + 0.3)
+            if st:  # optimistic local decrement so parallel threads don't all fire at once
+                st["remaining"] = st["remaining"] - need if time.time() < st["reset_at"] else st["limit"] - need
+
+    def _update_limits(self, model: str, headers) -> None:
+        try:
+            lim = int(headers.get("x-ratelimit-limit-tokens"))
+            rem = int(headers.get("x-ratelimit-remaining-tokens"))
+            reset = self._parse_duration(headers.get("x-ratelimit-reset-tokens"))
+        except (TypeError, ValueError):
+            return
+        GroqBackend._limits[model] = {"limit": lim, "remaining": rem, "reset_at": time.time() + reset}
+
     def complete(self, system: str, messages: list[dict], model: str, max_tokens: int, effort: str | None) -> Completion:
+        import re
         import urllib.error
         import urllib.request
 
@@ -156,9 +195,16 @@ class GroqBackend:
             body["reasoning_effort"] = effort  # low | medium | high
         if "qwen" in model:
             body["reasoning_format"] = "hidden"  # keep <think> text out of the JSON reply
+            if effort:
+                body["reasoning_effort"] = effort  # qwen3: "none" | "default"
         data = json.dumps(body).encode("utf-8")
+        # Groq counts prompt + max_completion_tokens against the per-minute budget.
+        need = len(data) // 3 + max_tokens
         delay = 5.0
-        for attempt in range(8):
+        attempts = 40
+        payload = None
+        for attempt in range(attempts):
+            self._wait_for_capacity(model, need)
             req = urllib.request.Request(
                 self.URL,
                 data=data,
@@ -170,18 +216,23 @@ class GroqBackend:
             )
             try:
                 with urllib.request.urlopen(req, timeout=180) as r:
+                    self._update_limits(model, r.headers)
                     payload = json.loads(r.read().decode("utf-8"))
                 break
             except urllib.error.HTTPError as e:
-                detail = e.read().decode("utf-8", "ignore")[:400]
-                if e.code in (429, 500, 502, 503, 504) and attempt < 7:
+                detail = e.read().decode("utf-8", "ignore")[:500]
+                self._update_limits(model, e.headers)
+                if e.code == 429 and re.search(r"per day|\(TPD\)|\(RPD\)", detail):
+                    raise DailyLimitExceeded(f"Groq daily limit reached for {model}: {detail[:300]}") from e
+                if e.code in (429, 500, 502, 503, 504) and attempt < attempts - 1:
+                    m = re.search(r"try again in ([\dhms.]+)", detail)
                     retry_after = e.headers.get("retry-after")
-                    wait = float(retry_after) if retry_after and retry_after.replace(".", "").isdigit() else delay
-                    time.sleep(min(wait + 0.5, 90))
+                    wait = self._parse_duration(m.group(1)) if m else (float(retry_after) if retry_after and retry_after.replace(".", "").isdigit() else delay)
+                    time.sleep(min(wait + 0.5, 120))
                     delay = min(delay * 2, 60)
                     continue
                 raise LLMError(f"Groq HTTP {e.code}: {detail}") from e
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 if attempt < 7:
                     time.sleep(delay)
                     delay = min(delay * 2, 60)
@@ -190,6 +241,9 @@ class GroqBackend:
         choice = payload["choices"][0]
         text = choice["message"].get("content") or ""
         usage = payload.get("usage") or {}
+        if choice.get("finish_reason") == "length" and not text.strip() and max_tokens < 6000:
+            # reasoning used up the allowance before any answer - retry once with more room
+            return self.complete(system, messages, model, min(6000, max_tokens * 2), effort)
         return Completion(text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)))
 
 
@@ -362,6 +416,8 @@ class LLM:
         m = models.get(self.backend.name) or models.get("fake")
         if role == "judge":
             return m["judge"], m.get("judge_effort")
+        if role == "agent":  # the generated agent; defaults to the worker model
+            return m.get("agent") or m["worker"], m.get("agent_effort", m.get("worker_effort"))
         return m["worker"], m.get("worker_effort")
 
     # ------------------------------------------------------------------ disk cache
@@ -387,7 +443,7 @@ class LLM:
         *,
         stage: str,
         role: str = "worker",
-        max_tokens: int = 8000,
+        max_tokens: int = 2000,
         enforce_budget: bool = True,
     ) -> str:
         if enforce_budget:
@@ -422,7 +478,7 @@ class LLM:
         schema: dict | None = None,
         stage: str,
         role: str = "worker",
-        max_tokens: int = 8000,
+        max_tokens: int = 2000,
         retries: int = 1,
         enforce_budget: bool = True,
     ) -> Any:
