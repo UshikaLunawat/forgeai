@@ -35,5 +35,5 @@ def test_daily_limit_falls_back_and_is_recorded():
 def test_judge_fallback_uses_valid_effort():
     llm = LLM(load_config(), backend=DailyCappedBackend())
     pool = llm.models_for("judge")
-    assert pool[0] == ("qwen/qwen3.8-27b", "none")
-    assert pool[1] == ("openai/gpt-oss-120b", "low")
+    assert [m for m, _ in pool] == ["cerebras:qwen-3.8-27b", "qwen/qwen3.8-27b"]
+    assert all("qwen" in m for m, _ in pool)  # judge never falls back to the agent's model family

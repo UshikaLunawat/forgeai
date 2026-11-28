@@ -11,9 +11,10 @@ models:
     # are spread over three models.
     # Lists = primary first, then fallbacks used only when a model hits its daily token cap
     # (free tier: 200k tokens/day/model). Fallback use is recorded in ledger.json and the report.
-    worker: [openai/gpt-oss-120b, openai/gpt-oss-20b]  # factory stages
-    agent: [openai/gpt-oss-20b, openai/gpt-oss-120b]   # the generated agent - small and imperfect
-    judge: [qwen/qwen3.8-27b, openai/gpt-oss-120b]     # different family from the agent; gpt-oss fallback is flagged in the report
+    # "cerebras:" prefix = Cerebras; bare ids = Groq. Providers without a key are skipped.
+    worker: [cerebras:gpt-oss-120b, openai/gpt-oss-120b, openai/gpt-oss-20b]  # factory stages
+    agent: [openai/gpt-oss-20b, openai/gpt-oss-120b, cerebras:gpt-oss-120b]   # the generated agent - small and imperfect
+    judge: [cerebras:qwen-3.8-27b, qwen/qwen3.8-27b]                        # always the Qwen family - never grades its own family
     worker_effort: low
     agent_effort: low
     judge_effort: none            # qwen3 thinking off: binary checks, saves tokens

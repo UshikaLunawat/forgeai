@@ -13,7 +13,7 @@ PROMPTS_DIR = ROOT / "prompts"
 
 DEFAULTS: dict[str, Any] = {
     "models": {
-        "groq": {"worker": "openai/gpt-oss-120b", "agent": "openai/gpt-oss-20b", "judge": "qwen/qwen3.8-27b", "worker_effort": "low", "agent_effort": "low", "judge_effort": "none"},
+        "groq": {"worker": ["cerebras:gpt-oss-120b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"], "agent": ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "cerebras:gpt-oss-120b"], "judge": ["cerebras:qwen-3.8-27b", "qwen/qwen3.8-27b"], "worker_effort": "low", "agent_effort": "low", "judge_effort": "none"},
         "fake": {"worker": "fake-worker", "judge": "fake-judge", "worker_effort": None, "judge_effort": None},
     },
     "cache": True,

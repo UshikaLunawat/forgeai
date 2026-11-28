@@ -198,19 +198,42 @@ class GroqBackend:
             lock = GroqBackend._locks.setdefault(model, threading.Lock())
         with lock:
             st = GroqBackend._limits.get(model)
-            if st and st["remaining"] < need and time.time() < st["reset_at"]:
+            if st and (st["remaining"] < need or st.get("req_remaining", 1) <= 0) and time.time() < st["reset_at"]:
                 time.sleep(max(0.0, st["reset_at"] - time.time()) + 0.3)
+                st["remaining"], st["req_remaining"] = st["limit"], 1
+            if st and "req_remaining" in st:
+                st["req_remaining"] -= 1
             if st:  # optimistic local decrement so parallel threads don't all fire at once
                 st["remaining"] = st["remaining"] - need if time.time() < st["reset_at"] else st["limit"] - need
 
     def _update_limits(self, model: str, headers) -> None:
+        """Groq sends x-ratelimit-*-tokens; Cerebras sends x-ratelimit-*-tokens-minute and
+        *-requests-minute (e.g. 5 requests/min on gpt-oss-120b) - both feed the same bucket."""
+        if headers is None:
+            return
+
+        def get(*names):
+            for n in names:
+                v = headers.get(n)
+                if v is not None:
+                    return v
+            return None
+
         try:
-            lim = int(headers.get("x-ratelimit-limit-tokens"))
-            rem = int(headers.get("x-ratelimit-remaining-tokens"))
-            reset = self._parse_duration(headers.get("x-ratelimit-reset-tokens"))
+            lim = int(get("x-ratelimit-limit-tokens", "x-ratelimit-limit-tokens-minute"))
+            rem = int(get("x-ratelimit-remaining-tokens", "x-ratelimit-remaining-tokens-minute"))
         except (TypeError, ValueError):
             return
-        GroqBackend._limits[model] = {"limit": lim, "remaining": rem, "reset_at": time.time() + reset}
+        reset_raw = get("x-ratelimit-reset-tokens", "x-ratelimit-reset-tokens-minute")
+        reset = self._parse_duration(reset_raw) if reset_raw and not str(reset_raw).replace(".", "").isdigit() else float(reset_raw or 60)
+        st = {"limit": lim, "remaining": rem, "reset_at": time.time() + min(reset, 60)}
+        req_rem = get("x-ratelimit-remaining-requests-minute")
+        if req_rem is not None:
+            try:
+                st["req_remaining"] = int(req_rem)
+            except ValueError:
+                pass
+        GroqBackend._limits[model] = st
 
     def complete(self, system: str, messages: list[dict], model: str, max_tokens: int, effort: str | None) -> Completion:
         import re
@@ -287,6 +310,7 @@ class GroqBackend:
                 raise LLMError(f"{pname} connection error: {e}") from e
         choice = payload["choices"][0]
         text = choice["message"].get("content") or ""
+        text = re.sub(r"(?s)<think>.*?</think>", "", text).strip()  # reasoning models without a hide flag
         usage = payload.get("usage") or {}
         if choice.get("finish_reason") == "length" and max_tokens < 6000:
             # cut off (often by reasoning eating the allowance) - retry once with more room
