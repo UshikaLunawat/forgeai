@@ -73,3 +73,23 @@ def test_provider_without_key_is_skipped(backend, monkeypatch):
     b = GroqBackend()
     with pytest.raises(DailyLimitExceeded):
         b.complete("s", [{"role": "user", "content": "p"}], "openai/gpt-oss-20b", 100, None)
+
+
+def test_endless_throttling_falls_through_instead_of_stalling(backend, monkeypatch):
+    monkeypatch.setattr(GroqBackend, "MAX_WAIT_PER_CALL", 1.0)
+
+    def fake_urlopen(req, timeout=0):
+        raise _http_error(429, '{"message": "Too many requests"}', {"retry-after": "30"})
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    with pytest.raises(DailyLimitExceeded):  # ProviderUnavailable is a DailyLimitExceeded -> pool moves on
+        backend.complete("s", [{"role": "user", "content": "p"}], "cerebras:gpt-oss-120b", 100, None)
+
+
+def test_day_counter_below_request_size_is_daily(backend, monkeypatch):
+    def fake_urlopen(req, timeout=0):
+        raise _http_error(429, '{"message": "Rate limit"}', {"x-ratelimit-remaining-tokens-day": "120"})
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    with pytest.raises(DailyLimitExceeded):
+        backend.complete("s", [{"role": "user", "content": "p"}], "cerebras:gpt-oss-120b", 1000, None)

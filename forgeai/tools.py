@@ -152,14 +152,30 @@ def _weather(args: dict, ctx: ToolContext) -> Any:
         {
             "latitude": lat,
             "longitude": lon,
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
-            "current": "temperature_2m,wind_speed_10m",
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
+            "current": "temperature_2m,wind_speed_10m,weather_code",
             "forecast_days": days,
             "timezone": "auto",
         }
     )
     data = _http_json("https://api.open-meteo.com/v1/forecast?" + q)
-    return {"location": place, "latitude": lat, "longitude": lon, "current": data.get("current"), "daily": data.get("daily")}
+    daily = data.get("daily") or {}
+    # Spell out the conditions so the agent never has to infer "clear"/"rain" from raw numbers.
+    daily["conditions"] = [WMO_CODES.get(c, f"code {c}") for c in daily.get("weather_code", [])]
+    current = data.get("current") or {}
+    if "weather_code" in current:
+        current["conditions"] = WMO_CODES.get(current["weather_code"], f"code {current['weather_code']}")
+    return {"location": place, "latitude": lat, "longitude": lon, "current": current, "daily": daily,
+            "units": {"temperature": "°C", "precipitation": "mm", "wind": "km/h"}}
+
+
+WMO_CODES = {
+    0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "freezing fog",
+    51: "light drizzle", 53: "drizzle", 55: "dense drizzle", 61: "light rain", 63: "rain", 65: "heavy rain",
+    66: "freezing rain", 67: "heavy freezing rain", 71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains",
+    80: "light showers", 81: "showers", 82: "violent showers", 85: "snow showers", 86: "heavy snow showers",
+    95: "thunderstorm", 96: "thunderstorm with hail", 99: "severe thunderstorm with hail",
+}
 
 
 # --------------------------------------------------------------------------- date

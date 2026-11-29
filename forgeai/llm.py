@@ -188,6 +188,7 @@ class GroqBackend:
 
     name = "groq"  # config key for the open-model roles
     URL = PROVIDERS["groq"][0]
+    MAX_WAIT_PER_CALL = 180.0  # seconds of rate-limit retries before falling through to the next model
 
     def __init__(self) -> None:
         self.keys = {p: os.environ.get(env, "") for p, (_, env) in PROVIDERS.items()}
@@ -285,6 +286,7 @@ class GroqBackend:
         need = len(data) // 3 + max_tokens
         delay = 5.0
         attempts = 40
+        slept = 0.0
         payload = None
         for attempt in range(attempts):
             self._wait_for_capacity(model, need)
@@ -305,8 +307,21 @@ class GroqBackend:
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "ignore")[:500]
                 self._update_limits(model, e.headers)
-                day_left = [e.headers.get(h) for h in ("x-ratelimit-remaining-tokens-day", "x-ratelimit-remaining-requests-day")] if e.headers else []
-                daily = e.code == 402 or (e.code == 429 and (re.search(r"per day|\(TPD\)|\(RPD\)", detail) or "0" in [str(x).strip() for x in day_left if x is not None]))
+                day_left = []
+                for h in ("x-ratelimit-remaining-tokens-day", "x-ratelimit-remaining-requests-day"):
+                    v = e.headers.get(h) if e.headers else None
+                    try:
+                        day_left.append(float(v))
+                    except (TypeError, ValueError):
+                        pass
+                # Daily cap: explicit wording, or the day counter can't cover this request.
+                daily = e.code == 402 or (e.code == 429 and (re.search(r"per[ _-]?day|\bdaily\b|\(TPD\)|\(RPD\)", detail, re.I) or (day_left and min(day_left) < need)))
+                if not daily and e.code in (429, 500, 502, 503, 504) and slept > self.MAX_WAIT_PER_CALL:
+                    # Never let one call stall a run: hand over to the next model in the pool.
+                    err = ProviderUnavailable(f"{pname} {model} still throttled after {slept:.0f}s of retries: {detail[:200]}")
+                    err.retry_after = 300.0
+                    err.model = model
+                    raise err from e
                 if daily:
                     m = re.search(r"try again in ([\dhms.]+)", detail)
                     err = DailyLimitExceeded(f"{pname} quota exhausted for {model}: {detail[:300]}")
@@ -317,7 +332,9 @@ class GroqBackend:
                     m = re.search(r"try again in ([\dhms.]+)", detail)
                     retry_after = e.headers.get("retry-after")
                     wait = self._parse_duration(m.group(1)) if m else (float(retry_after) if retry_after and retry_after.replace(".", "").isdigit() else delay)
-                    time.sleep(min(wait + 0.5, 120))
+                    w = min(wait + 0.5, 120)
+                    time.sleep(w)
+                    slept += w
                     delay = min(delay * 2, 60)
                     continue
                 raise LLMError(f"{pname} HTTP {e.code}: {detail}") from e
@@ -587,9 +604,13 @@ class LLM:
                 return comp.text
             # every model in the pool is at its daily cap: wait if it frees up soon, else stop
             soonest = min(self._exhausted.get(m, 0) for m, _ in pool) - time.time()
-            if soonest <= max_wait:
+            led = self.ledger
+            over_budget = enforce_budget and led.max_seconds and led.elapsed + soonest > led.max_seconds
+            if soonest <= max_wait and not over_budget:
                 time.sleep(max(1.0, soonest) + 1)
                 continue
+            if over_budget:
+                raise BudgetExceeded(f"waiting {soonest:.0f}s for quota would exceed the time budget")
             raise LLMError("All models for this agent have used their free daily quota - please try again later.") if stage.startswith("chat") else (last_err or DailyLimitExceeded(f"all models for role '{role}' are at their daily limit"))
 
     def complete_json(

@@ -17,6 +17,7 @@ answers) measure whether the judge itself can be trusted on this run.
 
 from __future__ import annotations
 
+import json
 import re
 
 from forgeai.config import load_prompt
@@ -148,9 +149,10 @@ def judge_case(llm: LLM, case: dict, resp: dict) -> dict:
     facts = exp.get("key_facts", [])
     det = [fact_matches(answer, f) for f in facts]
     unresolved = [f for f, ok in zip(facts, det) if not ok]
-    context = judge_context(resp)
-    for t in resp.get("tool_calls", []):
-        context += f"\n\n[tool:{t['name']}] {t['result']}"
+    # Tool results go FIRST: the context is capped, and an answer built on a tool result must be
+    # judged against that result, not against excerpts that happened to fit.
+    tool_ctx = "\n\n".join(f"[tool:{t['name']}] {json.dumps(t['result'], default=str)[:2500]}" for t in resp.get("tool_calls", []))
+    context = (tool_ctx + "\n\n" + judge_context(resp)).strip() if tool_ctx else judge_context(resp)
     llm_present: dict[str, bool] = {}
     try:
         out = llm_check(llm, case["question"], answer, context, unresolved)

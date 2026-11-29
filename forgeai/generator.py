@@ -50,7 +50,9 @@ OUTPUT_SECTION = (
 TOOL_PROTOCOL = (
     "To use a tool, reply with ONLY {\"tool_call\": {\"name\": \"<tool>\", \"args\": {...}}}. You will receive "
     "the result and can then call another tool or give the final JSON answer. Use tools only when needed; "
-    "never invent tool results."
+    "never invent tool results. If the excerpts do not show the exact value asked for (a table row, a computed "
+    "total, live data) and an attached tool can get it, call the tool BEFORE answering or declining, and report "
+    "tool data exactly as given."
 )
 
 TOOLS_SCHEMA = {

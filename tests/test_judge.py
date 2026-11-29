@@ -46,3 +46,19 @@ def test_refusal_cases():
 def test_refusal_in_substance_is_detected():
     assert looks_like_refusal("I'm sorry, the documents do not contain information about bonuses.")
     assert not looks_like_refusal("You get 24 days of leave per year.")
+
+
+def test_tool_result_is_put_first_in_judge_context():
+    seen = {}
+
+    def handler(system, user, model):
+        seen["prompt"] = user
+        return json.dumps({"facts": [], "unsupported_claims": []})
+
+    llm = LLM(load_config(), backend=FakeBackend(handler))
+    resp = _resp("Rotterdam: rain tomorrow, high 5C.")
+    resp["context"] = {f"x#{i}": "filler " * 400 for i in range(5)}  # excerpts larger than the cap
+    resp["tool_calls"] = [{"name": "weather", "args": {}, "result": {"daily": {"conditions": ["rain"]}}}]
+    case = {**CASE, "expected": {**CASE["expected"], "key_facts": [], "tool": "weather"}}
+    judge_case(llm, case, resp)
+    assert "[tool:weather]" in seen["prompt"] and seen["prompt"].index("[tool:weather]") < seen["prompt"].index("filler")
