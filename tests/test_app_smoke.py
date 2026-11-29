@@ -3,6 +3,8 @@
 Uses Streamlit's headless AppTest; no model calls are made (chat and build stop before calling a model).
 """
 
+from pathlib import Path
+
 import pytest
 
 pytest.importorskip("streamlit")
@@ -13,7 +15,7 @@ RUNS = ["hr", "spares", "rehearsal"]
 
 def _app(monkeypatch, page: str | None = None, **state):
     monkeypatch.setenv("GROQ_API_KEY", "test-key-not-used")
-    at = AppTest.from_file("app.py", default_timeout=60)
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=60)
     for k, v in state.items():
         at.session_state[k] = v
     at.run()

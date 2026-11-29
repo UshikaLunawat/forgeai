@@ -5,6 +5,10 @@ itself (clarifying questions and a requirements-approval checkpoint).
 
 Hosted: set GROQ_API_KEY and/or CEREBRAS_API_KEY (and optionally FORGEAI_ACCESS_CODE to lock the
 Build page) as environment variables or Streamlit secrets.
+
+Look: "assay office". Each run gets a hallmark (its holdout score, punched into a shield) and every
+test is one punch mark: solid = passed, hatched = passed a holdout test, open red cross = failed.
+Tokens live in the CSS block below and in .streamlit/config.toml; keep the two in step.
 """
 
 from __future__ import annotations
@@ -41,101 +45,218 @@ TYPE_LABEL = {"single": "Single document", "cross": "Two documents", "ambiguous"
 RUN_KIND = {"hr": ("Demo 1", "demo"), "spares": ("Demo 2", "demo"), "rehearsal": ("Unseen-brief rehearsal", "unseen")}
 PROTECTED = set(RUN_KIND)
 
-st.set_page_config(page_title="ForgeAI", page_icon=":material/precision_manufacturing:", layout="wide")
+# palette (mirrors the CSS variables; Altair and the SVG hallmark need literal values)
+INK, INK2, RULE, GOLD, FAIL, PLATE = "#111518", "#47525a", "#c9d1d7", "#f2b705", "#b3261e", "#f7f9fa"
 
-st.markdown(
+st.set_page_config(page_title="ForgeAI", page_icon=":material/verified:", layout="wide")
+
+st.html(
     """<style>
-:root { --ink:#16202a; --muted:#5d6872; --line:#e3e0d8; --paper:#f6f4ef; --card:#ffffff;
-        --accent:#0b5c7a; --ok:#2f7d4f; --bad:#b4472f; --warn:#9a6210; }
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap');
+:root { --steel:#e9edf0; --plate:#f7f9fa; --ink:#111518; --ink2:#47525a; --rule:#c9d1d7;
+        --gold:#f2b705; --fail:#b3261e; --ff:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif; }
 header[data-testid="stHeader"] { display: none; }
-.block-container { max-width: 1100px; padding-top: 0; padding-bottom: 5rem; }
-@media (max-width: 640px) { .block-container { padding: 0 1rem 4rem; } }
-.st-key-f-nav { flex-direction: row !important; flex-wrap: nowrap; align-items: center;
-                gap: .15rem !important; overflow-x: auto; scrollbar-width: none; background: #fbfaf7;
-                border-bottom: 1px solid var(--line); padding: .55rem 0; margin-bottom: 1.6rem; }
-.st-key-f-nav::-webkit-scrollbar { display: none; }
+.stApp { background: var(--steel); }
+.stApp, .stApp p, .stApp li, .stApp td { font-variant-numeric: tabular-nums; }
+.block-container { max-width: 1280px; padding: 0 40px 80px; }
+@media (max-width: 640px) { .block-container { padding: 0 20px 64px; } }
+.stApp :focus-visible { outline: 3px solid var(--ink) !important; outline-offset: 2px; }
+
+/* ---- top bar ---- */
+.st-key-f-nav { align-items: center; gap: 4px !important; border-bottom: 1px solid var(--rule); padding: 14px 0; flex-wrap: wrap; }
 .st-key-f-nav > div { width: auto !important; flex: 0 0 auto; }
-.st-key-f-nav [data-testid="stPageLink"] a { padding: .3rem .6rem; border-radius: 6px; }
-.st-key-f-nav [data-testid="stPageLink"] p { font-size: .9rem; }
-.f-brand { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.15rem; color: var(--ink); margin-right: .9rem; white-space: nowrap; }
-@media (max-width: 480px) {
-  .st-key-f-nav > div:first-child { display: none; }
-  .st-key-f-nav { justify-content: space-between; }
-  .st-key-f-nav [data-testid="stPageLink"] a { padding: .3rem .5rem; }
-  .st-key-f-nav [data-testid="stIconMaterial"] { display: none; }
+.st-key-f-nav [data-testid="stPageLink-NavLink"] > span:has([data-testid="stIconMaterial"]) { display: none; }
+.st-key-f-nav [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+.st-key-f-nav [data-testid="stMarkdownContainer"] p.f-brand { margin: 0 24px 0 0 !important; }
+.f-brand { font: 800 20px/1.25 var(--ff); font-stretch: 125%; letter-spacing: -.01em; color: var(--ink); margin: 0 24px 0 0; white-space: nowrap; }
+.st-key-f-nav [data-testid="stPageLink-NavLink"] { padding: 8px 12px; border-radius: 2px; background: none !important; min-height: 40px; }
+.st-key-f-nav [data-testid="stPageLink-NavLink"] p { font: 500 15px/1.2 var(--ff); color: var(--ink2); }
+.st-key-f-nav [data-testid="stPageLink-NavLink"]:hover p { color: var(--ink); }
+@media (max-width: 640px) {
+  .st-key-f-nav { padding: 12px 0 0; gap: 0 !important; }
+  .st-key-f-nav > div:first-child { flex: 0 0 100% !important; width: 100% !important; padding: 2px 0 4px; }
+  .st-key-f-nav [data-testid="stPageLink-NavLink"] { padding-left: 0; padding-right: 0; margin-right: 22px; }
+  .st-key-f-nav [data-testid="stPageLink-NavLink"] { padding: 8px 10px; }
 }
-h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* ---- run switcher: a row of mini hallmarks ---- */
+[class*="st-key-f-sw"] { gap: 0 24px !important; border-bottom: 1px solid var(--rule); overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none; }
+[class*="st-key-f-sw"] > div { width: auto !important; flex: 0 0 auto; }
+[class*="st-key-f-sw"] button { background: none !important; border: 1px solid transparent !important; box-shadow: none !important; padding: 12px 0 !important;
+  min-height: 48px; color: var(--ink2) !important; gap: 0; }
+[class*="st-key-f-sw"] button p { font: 500 15px/1.2 var(--ff); white-space: nowrap; }
+[class*="st-key-f-sw"] button:hover { color: var(--ink) !important; }
+[class*="st-key-f-sw"] button::before { display: inline-grid; place-items: center; width: 34px; height: 24px; margin-right: 10px; flex: none;
+  border: 1.5px solid currentColor; border-radius: 3px 3px 12px 12px; font: 700 12px/1 var(--ff); color: inherit; }
+
+/* ---- buttons, tabs, inputs ---- */
+.stApp button[data-testid^="stBaseButton"] { border-radius: 2px; font-family: var(--ff); }
+.stApp button[data-testid^="stBaseButton"] p { font-weight: 600; }
+[data-testid="stBaseButton-primary"] { background: var(--ink) !important; border: 1.5px solid var(--ink) !important; color: #fff !important; }
+[data-testid="stBaseButton-primary"]:hover { background: #2b343a !important; border-color: #2b343a !important; }
+[data-testid="stBaseButton-secondary"] { background: transparent; border: 1.5px solid var(--ink); color: var(--ink); }
+[data-testid="stBaseButton-secondary"]:hover { background: var(--plate); border-color: var(--ink); color: var(--ink); }
+[data-testid="stBaseButton-secondary"]:disabled { border-color: var(--rule); color: var(--ink2); background: transparent; }
+button[kind] p { overflow-wrap: anywhere; }
+.stTabs [data-baseweb="tab-list"] { gap: 24px; overflow-x: auto; scrollbar-width: none; }
+.stTabs [data-baseweb="tab"] { padding: 12px 0; background: none; }
+.stTabs [data-baseweb="tab"] p { font: 500 15px/1.2 var(--ff); color: var(--ink2); white-space: nowrap; }
+.stTabs [aria-selected="true"] p { color: var(--ink); font-weight: 650; }
+.stTabs [data-baseweb="tab-highlight"] { background: var(--gold); height: 3px; }
+.stTabs [data-baseweb="tab-border"] { background: var(--rule); }
+[data-testid="stAlertContainer"] { border-radius: 2px; }
+[data-testid="stExpander"] details { border-radius: 2px; border-color: var(--rule); background: var(--plate); }
+[data-testid="stWidgetLabel"] p { font-size: 15px; }
+[data-testid="stCaptionContainer"], .stCaption { font-size: 13px; color: var(--ink2); }
 /* markdown tables (scorecards, reports) scroll sideways instead of squashing on phones */
-[data-testid="stMarkdownContainer"] table { display:block; overflow-x:auto; max-width:100%; font-size:.86rem; }
+[data-testid="stMarkdownContainer"] table { display: block; overflow-x: auto; max-width: 100%; font-size: 15px; }
 [data-testid="stMarkdownContainer"] th, [data-testid="stMarkdownContainer"] td { white-space: nowrap; }
 [data-testid="stMarkdownContainer"] td:last-child { white-space: normal; min-width: 14rem; }
-/* tabs: compact and swipeable */
-.stTabs [data-baseweb="tab-list"] { gap: .25rem; overflow-x: auto; scrollbar-width: none; }
-.stTabs [data-baseweb="tab"] { padding: .4rem .7rem; white-space: nowrap; }
-button[kind] p { overflow-wrap: anywhere; }
-[data-testid="stChatMessageAvatarUser"] { background: #16202a !important; color: #fff !important; }
-[data-testid="stChatMessageAvatarAssistant"] { background: #0b5c7a !important; color: #fff !important; }
-[data-testid="stChatMessage"] { padding: .75rem .9rem; }
-.st-key-f-ex { display: grid !important; grid-template-columns: 1fr 1fr; gap: .6rem !important; }
+[data-testid="stMarkdownContainer"] h4 { font: 700 19px/1.3 var(--ff); margin-top: 24px; }
+[data-testid="stMarkdownContainer"] h5 { font: 700 16px/1.3 var(--ff); }
+
+/* ---- chat ---- */
+[data-testid="stChatMessage"] { padding: 12px 14px; border-radius: 2px; background: transparent; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) { background: var(--plate); border: 1px solid var(--rule); }
+[data-testid="stChatMessageAvatarUser"] { background: var(--ink) !important; color: #fff !important; border-radius: 2px; }
+[data-testid="stChatMessageAvatarAssistant"] { background: var(--gold) !important; color: var(--ink) !important; border-radius: 2px 2px 12px 12px; }
+[data-testid="stChatInput"] { border-radius: 2px; }
+.st-key-f-ex { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
 .st-key-f-ex > div { width: auto !important; }
 @media (max-width: 640px) { .st-key-f-ex { grid-template-columns: 1fr; } }
-.st-key-f-ex button { justify-content: flex-start; text-align: left; padding: .6rem .85rem; min-height: 3.2rem; }
-.st-key-f-ex button p { font-size: .92rem; line-height: 1.4; }
+.st-key-f-ex button { justify-content: flex-start; text-align: left; padding: 10px 14px; min-height: 56px; background: var(--plate); border-color: var(--rule); }
+.st-key-f-ex button p { font-size: 15px; line-height: 1.4; font-weight: 500 !important; }
 
-.f-eyebrow { font: 500 .74rem/1.2 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .09em;
-             text-transform: uppercase; color: var(--accent); margin: 0; }
-.f-title { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; color: var(--ink);
-           font-size: clamp(2.1rem, 7vw, 3.1rem); line-height: 1.08; margin: .35rem 0 .7rem; }
-.f-lede { font-size: clamp(1rem, 2.8vw, 1.13rem); color: var(--muted); line-height: 1.6; max-width: 44rem; margin: 0; }
-[data-testid="stMarkdownContainer"] p.f-h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.5rem;
-         line-height: 1.25; margin: 2.4rem 0 .3rem; color: var(--ink); }
-[data-testid="stMarkdownContainer"] p.f-note { color: var(--muted); font-size: .93rem; margin: 0 0 1rem; max-width: 44rem; }
+/* ---- type ---- */
+[data-testid="stMarkdownContainer"] .f-kind { font: 400 15px/1.4 var(--ff); color: var(--ink2); margin: 0 0 6px; }
+[data-testid="stMarkdownContainer"] h1.f-h1 { font: 800 44px/1.04 var(--ff) !important; font-stretch: 125% !important; letter-spacing: -.02em; color: var(--ink); margin: 0; padding: 0; }
+[data-testid="stMarkdownContainer"] h1.f-h1.s { font-size: 28px !important; line-height: 1.15 !important; max-width: 32ch; }
+[data-testid="stMarkdownContainer"] h2.f-h2 { font: 800 22px/1.2 var(--ff) !important; font-stretch: 125% !important; letter-spacing: -.01em; color: var(--ink); margin: 64px 0 20px !important; padding: 0 !important; }
+[data-testid="stMarkdownContainer"] h2.f-label { font: 700 15px/1.3 var(--ff) !important; font-stretch: 112% !important; color: var(--ink); margin: 40px 0 14px !important; padding: 0 !important; }
+[data-testid="stMarkdownContainer"] h2.f-label.top { margin-top: 32px !important; }
+[data-testid="stMarkdownContainer"] .f-lede { font: 400 19px/1.5 var(--ff); color: var(--ink2); max-width: 60ch; margin: 12px 0 0; }
+[data-testid="stMarkdownContainer"] .f-note { color: var(--ink2); font-size: 15px; margin: 0 0 12px; max-width: 66ch; }
+[data-testid="stMarkdownContainer"] .f-verdict { font: 500 22px/1.35 var(--ff); color: var(--ink); max-width: 34ch; margin: 14px 0 0; }
+.f-verdict b { font-weight: 800; }
+@media (max-width: 640px) {
+  [data-testid="stMarkdownContainer"] h1.f-h1 { font-size: 28px !important; }
+  [data-testid="stMarkdownContainer"] h1.f-h1.s { font-size: 22px !important; }
+  [data-testid="stMarkdownContainer"] .f-verdict { font-size: 19px; }
+  [data-testid="stMarkdownContainer"] .f-lede { font-size: 16px; }
+  [data-testid="stMarkdownContainer"] h2.f-h2 { margin-top: 40px; }
+}
 
-.f-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.1rem 1.6rem; margin: 2rem 0 .5rem; }
-.f-step { border-top: 2px solid var(--ink); padding-top: .7rem; }
-.f-step .n { font: 500 .74rem "IBM Plex Mono", monospace; color: var(--accent); }
-.f-step .t { font-weight: 600; margin: .15rem 0 .25rem; color: var(--ink); }
-.f-step .d { font-size: .9rem; color: var(--muted); line-height: 1.5; }
+/* ---- the hallmark and the strike ---- */
+.f-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; margin: 32px 0 8px; }
+.hall { display: block; width: 168px; height: auto; overflow: visible; }
+.hall .hn { font: 800 64px var(--ff); font-stretch: 125%; fill: var(--ink); letter-spacing: -1px; }
+.hall .hn.w { font-size: 50px; }
+.hall .hs.w { font-size: 12.5px; }
+.hall .hs { font: 700 15px var(--ff); fill: var(--ink); letter-spacing: .04em; }
+.hall.strike { animation: press .55s cubic-bezier(.2, .9, .25, 1.2) both; transform-origin: 50% 45%; }
+@keyframes press { 0% { transform: scale(1.22); filter: blur(1px); opacity: .4; } 60% { transform: scale(.97); filter: none; } 100% { transform: none; opacity: 1; } }
+@media (max-width: 640px) { .f-head { grid-template-columns: 96px minmax(0, 1fr); gap: 18px; margin-top: 24px; } .f-head .hall { width: 96px; } }
+.f-brief { margin: 24px 0 0; max-width: 66ch; color: var(--ink2); font-size: 16px; line-height: 1.55; }
+.f-brief summary { cursor: pointer; color: var(--ink); font-weight: 600; padding: 4px 0; width: max-content; }
+.f-brief p { margin: 8px 0 0; }
 
-.f-runhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
-.f-runname { font-family: "Source Serif 4", Georgia, serif; font-size: 1.5rem; font-weight: 600; color: var(--ink); margin: 0; }
-.f-badge { margin-bottom: .1rem; font: 500 .7rem/1 "IBM Plex Mono", monospace; letter-spacing: .05em; text-transform: uppercase;
-           padding: .32rem .5rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.f-badge.unseen { color: var(--accent); border-color: rgba(11,92,122,.35); background: rgba(11,92,122,.06); }
-.f-brief { color: var(--muted); font-size: .93rem; line-height: 1.55; margin: .45rem 0 0;
-           display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-details.f-more summary { cursor: pointer; color: var(--accent); font-size: .85rem; margin-top: .3rem; list-style: none; }
-details.f-more summary::-webkit-details-marker { display: none; }
-details.f-more[open] summary { margin-bottom: .3rem; }
-details.f-more p { color: var(--muted); font-size: .93rem; line-height: 1.55; margin: 0; }
+.f-strip { display: flex; flex-wrap: wrap; gap: 24px 32px; }
+.f-strip .grp > span { display: block; font-size: 13px; color: var(--ink2); margin-bottom: 8px; }
+.f-strip .grp > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm { display: inline-block; width: 22px; height: 26px; border-radius: 2px 2px 11px 11px; background: var(--ink);
+      animation: punch .3s ease-out both; animation-delay: calc(var(--i) * 35ms + .45s); position: relative; }
+.pm.h { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, #3d474e 2px 4px); }
+.pm.x { background: transparent; border: 2px solid var(--fail); }
+.pm.x::after { content: ""; position: absolute; inset: 4px 3px;
+  background: linear-gradient(45deg, transparent 44%, var(--fail) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--fail) 44% 56%, transparent 56%); }
+@keyframes punch { from { transform: scale(1.5); opacity: 0; } to { transform: none; opacity: 1; } }
+[data-testid="stMarkdownContainer"] .f-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; font-size: 13px; color: var(--ink2); }
+.f-key em { display: inline-block; width: 12px; height: 14px; border-radius: 1px 1px 6px 6px; vertical-align: -2px; margin-right: 6px; background: var(--ink); }
+.f-key em.h { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, #3d474e 2px 4px); }
+.f-key em.x { background: none; border: 2px solid var(--fail); }
+.f-mini { display: flex; flex-wrap: wrap; gap: 3px; margin: 20px 0 0; }
+@media (max-width: 1100px) and (min-width: 641px) {
+  [class*="st-key-f-ovcols"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; row-gap: 40px; }
+  [class*="st-key-f-ovcols"] [data-testid="stColumn"] { flex: 1 1 100% !important; width: 100% !important; min-width: 100% !important; }
+  [class*="st-key-f-ovcols"] [data-testid="stColumn"] > div { max-width: 620px; }
+}
+@media (max-width: 640px) { .f-mini { gap: 2px; } .ov-run { grid-template-columns: 84px minmax(0, 1fr); } .ov-run .hall { width: 84px; } }
+.f-mini .pm { width: 9px; height: 11px; border-radius: 1px 1px 5px 5px; animation-delay: calc(var(--i) * 18ms + .25s); }
+.f-mini .pm.x { border-width: 1.5px; }
+.f-mini .pm.x::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .hall, .pm { animation: none !important; } }
 
-.f-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: .6rem; margin: 1rem 0 .9rem; }
-.f-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .65rem .75rem; min-width: 0; }
-.f-stat .v { font-size: 1.55rem; font-weight: 600; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
-.f-stat .k { font-size: .76rem; color: var(--muted); margin-top: .1rem; line-height: 1.3; }
-.f-stat .dl { font-size: .74rem; margin-top: .25rem; font-variant-numeric: tabular-nums; }
-.f-up { color: var(--ok); } .f-down { color: var(--bad); } .f-flat { color: var(--muted); }
+/* ---- aside: failures, the optimizer, what it declines ---- */
+.st-key-f-aside { border-left: 1px solid var(--rule); padding-left: 40px; }
+@media (max-width: 640px) { .st-key-f-aside { border-left: 0; border-top: 1px solid var(--rule); padding: 24px 0 0; } }
+.f-fail { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.f-fail li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 12px; margin: 0; }
+.f-fail code { font: 700 14px/1.45 var(--ff); color: var(--fail); background: none; padding: 0; }
+.f-fail p { font-size: 15px; line-height: 1.4; margin: 0; }
+.f-fail small { grid-column: 2; font-size: 13px; color: var(--ink2); line-height: 1.4; }
+[data-testid="stMarkdownContainer"] .f-more { font-size: 13px; color: var(--ink2); margin: 12px 0 4px; }
+.f-chg { font-size: 15px; line-height: 1.45; margin: 0; }
+.f-chg strong { display: block; font: 800 28px/1.15 var(--ff); font-stretch: 125%; letter-spacing: -.01em; margin-bottom: 6px; }
+.f-chg small { display: block; font-size: 13px; color: var(--ink2); margin-top: 6px; }
+.f-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 15px; margin: 0; }
+.f-dl dt { color: var(--ink2); margin: 0; }
+.f-dl dd { margin: 0; }
 
-.f-row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .35rem; margin: .35rem 0; font-size: .88rem; }
-.f-row:has(> .lab) { display: grid; grid-template-columns: 5.8rem 1fr; align-items: baseline; }
-.f-row .lab { font: 500 .7rem "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.f-row .vals { display: flex; flex-wrap: wrap; gap: .3rem .35rem; min-width: 0; }
-.chip { display: inline-block; padding: .14rem .5rem; border-radius: 4px; font-size: .8rem; line-height: 1.4;
-        border: 1px solid var(--line); background: var(--card); color: var(--ink); overflow-wrap: anywhere; }
-.chip.ok { border-color: rgba(47,125,79,.4); background: rgba(47,125,79,.07); }
-.chip.no { border-color: var(--line); color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
-.chip.warn { border-color: rgba(154,98,16,.4); background: rgba(154,98,16,.07); }
-.chip.src { font-family: "IBM Plex Mono", monospace; font-size: .74rem; }
-.chip.none { color: var(--muted); font-style: italic; }
+/* ---- overview ---- */
+.ov-run { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; align-items: center; }
+.ov-run .hall { width: 104px; }
+[data-testid="stMarkdownContainer"] .ov-run h3 { font: 800 19px/1.15 var(--ff) !important; font-stretch: 125% !important; letter-spacing: -.01em; margin: 0; padding: 0; color: var(--ink); }
+.ov-run .f-kind { font-size: 13px !important; margin-bottom: 4px !important; }
+.ov-run p.v { font-size: 15px; line-height: 1.4; margin: 6px 0 0; }
+[class*="st-key-f-ovb"] { flex-wrap: wrap; gap: 8px !important; margin-top: 4px; }
+[class*="st-key-f-ovb"] > div { width: auto !important; flex: 1 1 130px; }
+[class*="st-key-f-ovb"] button { width: 100%; white-space: nowrap; }
+.f-how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; margin: 0; }
+.f-how div { border-top: 1px solid var(--ink); padding-top: 12px; }
+.f-how dt { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+.f-how dd { margin: 0; font-size: 15px; color: var(--ink2); line-height: 1.5; }
+.f-trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; }
+.f-trust li { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink2); max-width: 60ch; }
+.f-trust b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 2px; }
+@media (max-width: 900px) { .f-how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .f-how, .f-trust { grid-template-columns: 1fr; } }
 
-.f-list { margin: .3rem 0 0; padding-left: 1.1rem; color: var(--ink); line-height: 1.6; font-size: .95rem; }
-.f-list li { margin-bottom: .35rem; }
-.f-foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; line-height: 1.6; }
-.f-foot code { font-size: .78rem; color: var(--ink); background: var(--paper); }
-.f-pagehead { margin-bottom: .6rem; }
-.f-pagehead .f-title { font-size: clamp(1.7rem, 6vw, 2.4rem); }
-</style>""",
-    unsafe_allow_html=True,
+/* ---- one test: the examiner's sheet ---- */
+.f-lab { font-size: 13px; color: var(--ink2); margin: 20px 0 6px; }
+.f-lab:first-child { margin-top: 0; }
+[data-testid="stMarkdownContainer"] .f-q { font: 500 19px/1.4 var(--ff); max-width: 62ch; margin: 0; }
+.f-ans { border-left: 2px solid var(--rule); padding-left: 16px; max-width: 66ch; font-size: 16px; line-height: 1.55; }
+.f-ans p { margin: 0 0 10px; }
+.f-ans mark, .f-claims li { background: none; color: inherit; text-decoration: underline wavy var(--fail); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.f-claims { margin: 8px 0 0; padding-left: 18px; font-size: 15px; }
+.f-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.f-sheet div { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 12px; display: flex; justify-content: space-between; gap: 12px; font-size: 15px; background: var(--plate); }
+.f-sheet div span:first-child { color: var(--ink2); }
+.f-sheet .bad { color: var(--fail); font-weight: 700; }
+@media (max-width: 640px) { .f-sheet { grid-template-columns: 1fr; } }
+.f-why { margin: 16px 0 0; border: 2px solid var(--ink); padding: 12px 14px; font-size: 16px; line-height: 1.5; max-width: 66ch; }
+.f-why.bad { border-color: var(--fail); }
+
+/* charts: Streamlit's hover toolbar and vega's action menu sit under other content when tabbed to */
+[data-testid="stElementToolbar"], .vega-embed details { display: none !important; }
+[data-testid="stBottomBlockContainer"] { max-width: 1280px; padding: 12px 40px 24px; }
+@media (max-width: 640px) { [data-testid="stBottomBlockContainer"] { padding: 8px 20px 16px; } }
+
+/* ---- small parts ---- */
+.f-off { border-left: 3px solid var(--gold); background: var(--plate); padding: 12px 16px; max-width: 66ch; font-size: 15px; line-height: 1.5; margin: 0; }
+.f-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 32px; margin: 16px 0 24px; }
+.f-stat { border-top: 1px solid var(--rule); padding-top: 10px; min-width: 0; }
+.f-stat .v { font: 800 28px/1.1 var(--ff); font-stretch: 125%; color: var(--ink); }
+.f-stat .k { font-size: 13px; color: var(--ink2); margin-top: 4px; line-height: 1.3; }
+.f-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: 15px; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 2px; font: 500 13px/1.45 var(--ff);
+        border: 1px solid var(--rule); background: var(--plate); color: var(--ink); overflow-wrap: anywhere; }
+.chip.warn { border-color: #c99400; background: #fdf1c9; }
+.chip.none { color: var(--ink2); font-style: italic; }
+.f-foot { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink2); font-size: 13px; line-height: 1.6; }
+.f-foot code { font: 600 13px var(--ff); color: var(--ink); background: none; padding: 0; }
+.f-foot a { color: var(--ink); }
+</style>"""
 )
 
 
@@ -178,6 +299,10 @@ def pct(x) -> str:
     return "–" if x is None else f"{x:.0%}"
 
 
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
 def chips(items: list[str], kind: str, empty: str = "none") -> str:
     return "".join(f'<span class="chip {kind}">{esc(i)}</span>' for i in items) or f'<span class="chip none">{esc(empty)}</span>'
 
@@ -210,14 +335,32 @@ def run_summary(run: Path) -> dict:
     hist = load_json(run / "scorecards.json") or []
     final = load_json(run / "final_results.json") or {}
     defn = load_json(run / "agent_definition.json") or {}
+    evalset = load_json(run / "evalset.json") or {}
     brief_p = run / "brief.txt"
+    log = run / "changelog.md"
+    stop = re.search(r"\*\*Loop ended:\*\*\s*(.+)", log.read_text(encoding="utf-8")) if log.exists() else None
+    inv = load_json(run / "inventory.json") or {}
+
+    # one row per test, in test-set order, for the punch marks and the failure list
+    cases = {c.get("id"): c for c in evalset.get("cases", [])}
+    rows = []
+    for x in final.get("results", []):
+        v = x.get("verdict", {}) or {}
+        c = cases.get(x.get("case_id"), {})
+        rows.append({"id": x.get("case_id"), "type": v.get("type") or c.get("type"), "split": v.get("split") or c.get("split", "dev"),
+                     "passed": bool(v.get("passed")), "question": x.get("question") or c.get("question", ""), "v": v})
+    hold = [x for x in rows if x["split"] == "holdout"]
     return {
         "name": humanize(defn.get("name") or run.name), "run": run, "s": final.get("scorecard", {}) or {},
         "base": (hist[0].get("scorecard", {}) if hist else {}), "hist": hist, "defn": defn,
-        "req": load_json(run / "requirements.json") or {}, "evalset": load_json(run / "evalset.json") or {},
+        "req": load_json(run / "requirements.json") or {}, "evalset": evalset,
         "final": final, "ledger": load_json(run / "ledger.json") or {},
         "kept": sum(1 for h in hist[1:] if h.get("accepted")), "iterations": max(0, len(hist) - 1),
         "brief": brief_p.read_text(encoding="utf-8").strip() if brief_p.exists() else defn.get("brief", ""),
+        "stop": stop.group(1).strip() if stop else "",
+        "docs": [d.get("doc_id") for d in inv.get("documents", []) if d.get("doc_id")],
+        "rows": rows, "n": len(rows), "n_pass": sum(x["passed"] for x in rows),
+        "h_n": len(hold), "h_pass": sum(x["passed"] for x in hold),
     }
 
 
@@ -226,26 +369,8 @@ def run_label(run: Path) -> str:
     return f"{humanize(defn.get('name') or run.name)}  ·  {run_kind(run)[0]}"
 
 
-def stat(value, label, delta: str = "", tone: str = "flat") -> str:
-    d = f'<div class="dl f-{tone}">{esc(delta)}</div>' if delta else ""
-    return f'<div class="f-stat"><div class="v">{esc(value)}</div><div class="k">{esc(label)}</div>{d}</div>'
-
-
-def delta_pts(now, before) -> tuple[str, str]:
-    if now is None or before is None:
-        return "", "flat"
-    d = round((now - before) * 100)
-    if d == 0:
-        return "same as baseline", "flat"
-    return f"{d:+d} pts vs baseline", "up" if d > 0 else "down"
-
-
-def page_head(eyebrow: str, title: str, lede: str = ""):
-    st.markdown(
-        f'<div class="f-pagehead"><p class="f-eyebrow">{esc(eyebrow)}</p><h1 class="f-title">{esc(title)}</h1>'
-        + (f'<p class="f-lede">{esc(lede)}</p>' if lede else "") + "</div>",
-        unsafe_allow_html=True,
-    )
+def stat(value, label) -> str:
+    return f'<div class="f-stat"><div class="v">{esc(value)}</div><div class="k">{esc(label)}</div></div>'
 
 
 def iter_label(h: dict) -> str:
@@ -255,12 +380,123 @@ def iter_label(h: dict) -> str:
     return f"Iter {i}" + ("" if h.get("accepted") else " (reverted)")
 
 
+def page_head(kind: str, title: str, lede: str = ""):
+    st.markdown(
+        f'<div style="margin-top:32px"><p class="f-kind">{esc(kind)}</p><h1 class="f-h1">{esc(title)}</h1>'
+        + (f'<p class="f-lede">{esc(lede)}</p>' if lede else "") + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+# ---- the hallmark and the punch marks --------------------------------------------------------
+def hall_number(r: dict) -> int | None:
+    if r["h_n"]:
+        return round(100 * r["h_pass"] / r["h_n"])
+    rate = r["s"].get("holdout_pass_rate", r["s"].get("pass_rate"))
+    return None if rate is None else round(100 * rate)
+
+
+def hallmark(r: dict, strike: bool = False) -> str:
+    """The run's holdout score punched into a shield. Drawn from the run's own results."""
+    num = hall_number(r)
+    num_txt = "–" if num is None else str(num)
+    sub = f"HOLDOUT {r['h_pass']}/{r['h_n']}" if r["h_n"] else "NO HOLDOUT"
+    aria = f"Hallmark: {num_txt} percent on holdout tests, {r['h_pass']} of {r['h_n']}" if r["h_n"] else f"Hallmark: {num_txt} percent"
+    return (
+        f'<svg class="hall{" strike" if strike else ""}" viewBox="0 0 168 196" role="img" aria-label="{esc(aria)}">'
+        f'<path d="M8 8h152v112c0 38-34 66-76 68C42 186 8 158 8 120z" fill="{GOLD}" stroke="{INK}" stroke-width="5"/>'
+        f'<path d="M20 20h128v98c0 31-28 54-64 56-36-2-64-25-64-56z" fill="none" stroke="{INK}" stroke-width="1.5"/>'
+        f'<text x="84" y="{102 if len(num_txt) < 3 else 98}" text-anchor="middle" class="hn{" w" if len(num_txt) > 2 else ""}">{num_txt}</text>'
+        f'<text x="84" y="138" text-anchor="middle" class="hs{" w" if len(sub) > 11 else ""}">{sub}</text></svg>'
+    )
+
+
+def _mark(x: dict, i: int) -> str:
+    cls = "pm" + (" h" if x["split"] == "holdout" else "") + ("" if x["passed"] else " x")
+    return f'<b class="{cls}" style="--i:{i}" title="{esc(x["id"])} · {esc(clip(x["question"], 90))}"></b>'
+
+
+def punch_strip(r: dict) -> str:
+    """One mark per test, grouped by test type, in the order the factory wrote them."""
+    order = list(TYPE_LABEL) + sorted({x["type"] for x in r["rows"]} - set(TYPE_LABEL), key=str)
+    i, groups = 0, []
+    for t in order:
+        g = [x for x in r["rows"] if x["type"] == t]
+        if not g:
+            continue
+        label = TYPE_LABEL.get(t, humanize(str(t)))
+        ok = sum(x["passed"] for x in g)
+        marks = "".join(_mark(x, i + k) for k, x in enumerate(g))
+        i += len(g)
+        groups.append(f'<div class="grp" role="img" aria-label="{esc(label)}: {ok} of {len(g)} passed"><span>{esc(label)} · {len(g)}</span><div>{marks}</div></div>')
+    key = '<p class="f-key"><span><em></em>passed</span><span><em class="h"></em>passed, holdout test</span><span><em class="x"></em>failed</span></p>'
+    return f'<div class="f-strip">{"".join(groups)}</div>{key}'
+
+
+def mini_strip(r: dict) -> str:
+    marks = "".join(_mark(x, i) for i, x in enumerate(r["rows"]))
+    return f'<div class="f-mini" role="img" aria-label="{r["n_pass"]} of {r["n"]} tests passed">{marks}</div>'
+
+
+def verdict(r: dict) -> str:
+    if not r["n"]:
+        return "No graded tests in this run."
+    out = f'Passes <b>{r["n_pass"]} of {r["n"]}</b> tests'
+    if r["h_n"]:
+        out += ", and " + (f'<b>all {r["h_n"]}</b>' if r["h_pass"] == r["h_n"] else f'<b>{r["h_pass"]} of the {r["h_n"]}</b>') + " it never trained against"
+    return out + "."
+
+
+def fault_text(v: dict) -> str:
+    """The judge's verdict on a failed test, in a sentence a reviewer reads once."""
+    sub, reason = v.get("subtype") or "", v.get("reason") or ""
+    n_claims = len(v.get("unsupported_claims") or [])
+    missing = "missing key facts" in reason
+    if sub == "unsupported_claims":
+        s = f"Said {'one thing' if n_claims == 1 else f'{n_claims} things'} no excerpt supports"
+        return s + (", and left out key facts" if missing else "")
+    if sub == "under_refusal":
+        return "Answered when it should have said the documents don't cover it"
+    if sub == "over_refusal":
+        return "Declined a question the documents do answer"
+    if sub == "incomplete_answer":
+        m = re.search(r"\((\d+)% recall\)", reason)
+        return "Left out key facts" + (f" ({m.group(1)}% of them found)" if m else "")
+    if sub == "expected_tool_not_called":
+        return f"Didn't call the {v.get('expected_tool') or 'expected'} tool, and left out key facts"
+    if sub == "answered_out_of_scope_with_invented_content":
+        return "Made up an answer to a question the documents don't cover"
+    return reason or CAT_LABEL.get(v.get("category"), "Failed")
+
+
+def run_switcher(runs: list[Path], state_key: str, prefix: str) -> Path:
+    """A row of mini hallmarks; picking one sets st.session_state[state_key]."""
+    names = [p.name for p in runs]
+    if st.session_state.get(state_key) not in names:
+        st.session_state[state_key] = names[0]
+    css = []
+    with st.container(key=f"f-sw-{prefix}", horizontal=True):
+        for p in runs:
+            r = run_summary(p)
+            num = hall_number(r)
+            key = f"{prefix}_{p.name}"
+            css.append(f'.st-key-{key} button::before{{content:"{"–" if num is None else num}"}}')
+            if p.name == st.session_state[state_key]:
+                css.append(f".st-key-{key} button{{color:{INK}!important}} .st-key-{key} button p{{font-weight:650}}"
+                           f" .st-key-{key} button::before{{background:{GOLD};border-color:{INK}}}")
+            label = r["name"] + (" · unseen brief" if run_kind(p)[1] == "unseen" else "")
+            st.button(label, key=key, on_click=st.session_state.__setitem__, args=(state_key, p.name))
+    st.html("<style>" + "\n".join(css) + "</style>")
+    return runs[names.index(st.session_state[state_key])]
+
+
 # ---- charts --------------------------------------------------------------------------------
 def _chart(c):
     c = (c.properties(padding={"left": 10, "right": 10, "top": 6, "bottom": 2})
+         .configure(font="Archivo")
          .configure_view(strokeWidth=0)
-         .configure_axis(grid=False, labelFontSize=11, titleFontSize=11, labelColor="#5d6872", domainColor="#c9c5bb", tickColor="#c9c5bb", labelFont="IBM Plex Sans")
-         .configure_legend(labelFontSize=12, labelColor="#5d6872", labelFont="IBM Plex Sans", symbolSize=80, symbolType="square", padding=0, offset=10, rowPadding=4, columnPadding=14))
+         .configure_axis(grid=False, labelFontSize=13, titleFontSize=13, labelColor=INK2, domainColor=RULE, tickColor=RULE, labelFont="Archivo")
+         .configure_legend(labelFontSize=13, labelColor=INK2, labelFont="Archivo", symbolSize=90, symbolType="square", padding=0, offset=10, rowPadding=4, columnPadding=14))
     st.altair_chart(c, width="stretch")
 
 
@@ -274,11 +510,11 @@ def chart_pass_rates(hist: list[dict]):
     if not rows:
         return
     order = [iter_label(h) for h in hist]
-    c = alt.Chart(pd.DataFrame(rows)).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
-        x=alt.X("Iteration:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=90)),
+    c = alt.Chart(pd.DataFrame(rows)).mark_bar(stroke=INK, strokeWidth=1).encode(
+        x=alt.X("Iteration:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=110)),
         xOffset=alt.XOffset("Split:N", sort=["Overall", "Dev", "Holdout"]),
-        y=alt.Y("Pass rate:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", tickCount=5, grid=True, gridColor="#ece9e2"), title=None),
-        color=alt.Color("Split:N", sort=["Overall", "Dev", "Holdout"], scale=alt.Scale(range=["#0b5c7a", "#8dbccf", "#e0a458"]), legend=alt.Legend(orient="bottom", title=None)),
+        y=alt.Y("Pass rate:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", tickCount=5, grid=True, gridColor="#d7dde1"), title=None),
+        color=alt.Color("Split:N", sort=["Overall", "Dev", "Holdout"], scale=alt.Scale(range=[INK, "#9aa5ad", GOLD]), legend=alt.Legend(orient="bottom", title=None)),
         tooltip=["Iteration", "Split", alt.Tooltip("Pass rate:Q", format=".0%")],
     ).properties(height=250)
     _chart(c)
@@ -291,10 +527,10 @@ def chart_failures(hist: list[dict]):
         st.caption("No failures recorded.")
         return
     order = [iter_label(h) for h in hist]
-    c = alt.Chart(pd.DataFrame(rows)).mark_bar().encode(
-        x=alt.X("Iteration:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=90)),
-        y=alt.Y("sum(Cases):Q", title=None, axis=alt.Axis(tickMinStep=1, grid=True, gridColor="#ece9e2")),
-        color=alt.Color("Category:N", scale=alt.Scale(domain=list(CAT_LABEL.values()), range=["#8dbccf", "#e0a458", "#c8553d", "#6c5b7b"]), legend=alt.Legend(orient="bottom", title=None, columns=2)),
+    c = alt.Chart(pd.DataFrame(rows)).mark_bar(stroke=PLATE, strokeWidth=1).encode(
+        x=alt.X("Iteration:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=110)),
+        y=alt.Y("sum(Cases):Q", title=None, axis=alt.Axis(tickMinStep=1, grid=True, gridColor="#d7dde1")),
+        color=alt.Color("Category:N", scale=alt.Scale(domain=list(CAT_LABEL.values()), range=["#9aa5ad", INK2, FAIL, GOLD]), legend=alt.Legend(orient="bottom", title=None, columns=2)),
         tooltip=["Iteration", "Category", "Cases"],
     ).properties(height=250)
     _chart(c)
@@ -304,9 +540,9 @@ def chart_hbar(data: dict[str, float], height_per: int = 30):
     if not data:
         return
     df = pd.DataFrame({"Label": list(data), "Pass rate": list(data.values())})
-    c = alt.Chart(df).mark_bar(cornerRadiusTopRight=2, cornerRadiusBottomRight=2, color="#0b5c7a").encode(
-        y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=140, labelPadding=6)),
-        x=alt.X("Pass rate:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", tickCount=5, grid=True, gridColor="#ece9e2"), title=None),
+    c = alt.Chart(df).mark_bar(color=INK).encode(
+        y=alt.Y("Label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=160, labelPadding=6)),
+        x=alt.X("Pass rate:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", tickCount=5, grid=True, gridColor="#d7dde1"), title=None),
         tooltip=["Label", alt.Tooltip("Pass rate:Q", format=".0%")],
     ).properties(height=max(90, height_per * len(df)))
     _chart(c)
@@ -315,74 +551,60 @@ def chart_hbar(data: dict[str, float], height_per: int = 30):
 # ---- pages ---------------------------------------------------------------------------------
 def page_overview():
     st.markdown(
-        """<p class="f-eyebrow">Agent factory</p>
-<h1 class="f-title">ForgeAI</h1>
-<p class="f-lede">Give it a one-paragraph brief and a folder of documents. It writes the requirements, builds a
-retrieval agent, writes its own tests, grades the agent, fixes what fails and tells you plainly what
-still doesn't work.</p>
-<div class="f-steps">
-  <div class="f-step"><div class="n">01</div><div class="t">Interview</div><div class="d">Reads every document, asks at most five questions, writes structured requirements.</div></div>
-  <div class="f-step"><div class="n">02</div><div class="t">Check the gaps</div><div class="d">Anything the brief wants that the documents can't support is flagged before an agent exists.</div></div>
-  <div class="f-step"><div class="n">03</div><div class="t">Build and test</div><div class="d">Prompt, retrieval settings, only the tools it needs, an output contract, and 20+ generated tests.</div></div>
-  <div class="f-step"><div class="n">04</div><div class="t">Judge and fix</div><div class="d">Code checks first, a different model second. Targeted fixes, at most three rounds, every change logged.</div></div>
-</div>""",
+        '<div style="margin-top:40px"><h1 class="f-h1 s">ForgeAI turns a one-paragraph brief and a folder of documents into a tested agent.</h1>'
+        '<p class="f-lede">Here are three it built. The number on each hallmark is the share of held-out tests it passed:'
+        " tests the optimizer never saw, so they're the honest score.</p></div>",
         unsafe_allow_html=True,
     )
-    c1, c2, _ = st.columns([1, 1, 2])
-    if c1.button("Build your own agent", key="go_build", type="primary", width="stretch", icon=":material/construction:"):
-        st.switch_page(PAGES["build"])
-    c2.link_button("Source on GitHub", REPO, width="stretch", icon=":material/code:")
-
     runs = completed_runs()
-    st.markdown('<p class="f-h2">Runs</p><p class="f-note">Two demos with different briefs and document sets, plus a brief the factory had never seen. Holdout is the share of tests the optimizer never saw.</p>', unsafe_allow_html=True)
     if not runs:
         st.info("No completed runs yet. Build one on the Build page.")
-    for run in runs:
-        r = run_summary(run)
-        s, b = r["s"], r["base"]
-        kind, kcls = run_kind(run)
-        tools = [t.get("name", "?") for t in r["defn"].get("tools", [])]
-        rejected = [t.get("name", "?") for t in r["defn"].get("tools_rejected", [])]
-        flagged = [f.get("topic", "?") for f in r["req"].get("groundability", {}).get("flagged", [])]
-        d_txt, d_tone = delta_pts(s.get("pass_rate"), b.get("pass_rate"))
-        h_now, h_before = s.get("hallucination_cases"), b.get("hallucination_cases")
-        h_txt = "" if h_now is None or h_before is None or h_now == h_before else f"{h_before} at baseline"
-        opt = f"{r['kept']} of {r['iterations']}" if r["iterations"] else "0"
-        brief = r["brief"]
-        more = f'<details class="f-more"><summary>Read the full brief</summary><p>{esc(brief)}</p></details>' if len(brief) > 230 else ""
-        with st.container(border=True):
-            st.markdown(
-                f'<div class="f-runhead"><h3 class="f-runname">{esc(r["name"])}</h3><span class="f-badge {kcls}">{esc(kind)}</span></div>'
-                f'<p class="f-brief">{esc(brief)}</p>{more}'
-                '<div class="f-stats">'
-                + stat(pct(s.get("pass_rate")), "tests passed", d_txt, d_tone)
-                + stat(pct(s.get("holdout_pass_rate")), "on holdout tests")
-                + stat(s.get("cases", "–"), "generated tests")
-                + stat(h_now if h_now is not None else "–", "answers with unsupported claims", h_txt, "up" if h_txt and h_now < h_before else "flat")
-                + "</div>"
-                f'<div class="f-row"><span class="lab">Tools</span><span class="vals">{chips(tools, "ok", "none needed")}</span></div>'
-                + (f'<div class="f-row"><span class="lab">Rejected</span><span class="vals">{chips(rejected, "no")}</span></div>' if rejected else "")
-                + f'<div class="f-row"><span class="lab">Flagged</span><span class="vals">{chips(flagged, "warn", "nothing, every topic is covered")}</span></div>'
-                f'<div class="f-row"><span class="lab">Optimizer</span><span class="vals"><span>{esc(opt)} rounds kept</span></span></div>',
-                unsafe_allow_html=True,
-            )
-            c1, c2 = st.columns(2)
-            if c1.button("Open the run", key=f"exp_{run.name}", width="stretch", icon=":material/query_stats:"):
-                st.session_state.explore_run = run.name
-                st.switch_page(PAGES["explore"])
-            if c2.button("Chat with this agent", key=f"chat_{run.name}", width="stretch", icon=":material/forum:"):
-                st.session_state.chat_run = run.name
-                st.switch_page(PAGES["chat"])
-        st.write("")
+    st.write("")
+    for row_start in range(0, len(runs), 3):
+        cols = st.container(key=f"f-ovcols-{row_start}").columns(3, gap="large")
+        for col, run in zip(cols, runs[row_start:row_start + 3]):
+            r = run_summary(run)
+            kind = run_kind(run)[0]
+            tools = [t.get("name", "?") for t in r["defn"].get("tools", [])]
+            facts = f'{plural(len(r["docs"]), "document")} · ' + (", ".join(tools) if tools else "no tools")
+            with col:
+                st.markdown(
+                    f'<div class="ov-run">{hallmark(r)}<div><p class="f-kind">{esc(kind)}</p><h3>{esc(r["name"])}</h3>'
+                    f'<p class="v">{verdict(r)}</p></div></div>{mini_strip(r)}<p class="f-more">{esc(facts)}</p>',
+                    unsafe_allow_html=True,
+                )
+                row = st.container(key=f"f-ovb-{run.name}", horizontal=True)
+                if row.button("Open the run", key=f"exp_{run.name}"):
+                    st.session_state.explore_run = run.name
+                    st.switch_page(PAGES["explore"])
+                if row.button("Chat with it", key=f"chat_{run.name}"):
+                    st.session_state.chat_run = run.name
+                    st.switch_page(PAGES["chat"])
 
-    st.markdown('<p class="f-h2">Why the numbers can be trusted</p>', unsafe_allow_html=True)
     st.markdown(
-        """<ul class="f-list">
+        """<h2 class="f-h2">How a run works</h2>
+<dl class="f-how">
+  <div><dt>Interview</dt><dd>Reads every document, asks at most five questions, and writes structured requirements.</dd></div>
+  <div><dt>Check the gaps</dt><dd>Anything the brief wants that the documents can't support is flagged before an agent exists.</dd></div>
+  <div><dt>Build and test</dt><dd>A prompt, retrieval settings, only the tools it needs, an output contract, and 20+ generated tests.</dd></div>
+  <div><dt>Judge and fix</dt><dd>Code checks first, a different model second. Targeted fixes, at most three rounds, every change logged.</dd></div>
+</dl>""",
+        unsafe_allow_html=True,
+    )
+    st.write("")
+    c1, c2, _ = st.columns([1, 1, 2])
+    if c1.button("Build your own agent", key="go_build", type="primary", width="stretch"):
+        st.switch_page(PAGES["build"])
+    c2.link_button("Source on GitHub", REPO, width="stretch")
+
+    st.markdown(
+        """<h2 class="f-h2">Why the numbers can be trusted</h2>
+<ul class="f-trust">
 <li><b>Evidence is checked, not believed.</b> Every quote the guard relies on and every expected test fact must be found in the documents.</li>
-<li><b>A tool needs two yeses.</b> The model has to justify it and a rule-based gate has to agree. Rejected tools are shown struck through above.</li>
+<li><b>A tool needs two yeses.</b> The model has to justify it and a rule-based gate has to agree. Each run lists the tools it turned down.</li>
 <li><b>Code judges first.</b> Refusals, facts, citations and tool calls are checked deterministically; the LLM judge only decides what code can't.</li>
 <li><b>The judge is guarded against its biases.</b> It's a different model family from the agent, grades one fact or claim at a time on a truncated answer, never compares two answers, and is tested with planted good and bad answers every run.</li>
-<li><b>30% of tests are held out.</b> The optimizer never sees them, so the holdout score is the honest one.</li>
+<li><b>30% of tests are held out.</b> The optimizer never sees them, so the holdout score on the hallmark is the honest one.</li>
 <li><b>Fixes must earn their place.</b> A fix that doesn't improve the score is reverted, and a fix that quotes test answers is rejected.</li>
 </ul>""",
         unsafe_allow_html=True,
@@ -397,8 +619,85 @@ def footer():
         x = (x[0] if isinstance(x, list) and x else x) or "-"
         return esc(str(x).replace("cerebras:", ""))
 
-    models = f"Factory <code>{first(m.get('worker'))}</code> · agent <code>{first(m.get('agent', m.get('worker')))}</code> · judge <code>{first(m.get('judge'))}</code>, each with fallbacks when a free daily quota runs out." if m else ""
-    st.markdown(f'<div class="f-foot">{models}<br>Source, prompts and every run artifact: <a href="{REPO}">GitHub</a></div>', unsafe_allow_html=True)
+    models = f"Factory <code>{first(m.get('worker'))}</code> · agent <code>{first(m.get('agent', m.get('worker')))}</code> · judge <code>{first(m.get('judge'))}</code>, each with fallbacks when a free daily quota runs out.<br>" if m else ""
+    st.markdown(f'<div class="f-foot">{models}Source, prompts and every run artifact: <a href="{REPO}">GitHub</a></div>', unsafe_allow_html=True)
+
+
+def optimizer_html(r: dict) -> str:
+    b_h, f_h = r["base"].get("holdout_pass_rate"), r["s"].get("holdout_pass_rate")
+    rules = len(r["defn"].get("prompt_sections", {}).get("rules", []) or [])
+    if b_h is not None and f_h is not None and round(b_h, 2) != round(f_h, 2):
+        fig = f"{pct(b_h)} → {pct(f_h)} holdout"
+    else:
+        fig = f"{pct(f_h)} holdout, unchanged"
+    if not r["iterations"]:
+        text = "No fix rounds ran."
+    elif r["kept"] == 0:
+        text = f"It tried {plural(r['iterations'], 'round')} of fixes; none improved the score, so every one was reverted and the baseline agent is the one shipped."
+    else:
+        text = f"{r['kept']} of {plural(r['iterations'], 'round')} kept, adding {plural(rules, 'rule')} to the prompt. Every change is in the Changes tab."
+    why = re.sub(r"\s*\(<[^)]*\)", "", r["stop"]).replace(" - ", ": ").replace("early stop: ", "")
+    stop = f"<small>Why it stopped: {esc(clip(why, 150))}.</small>" if why else ""
+    return f'<p class="f-chg"><strong>{esc(fig)}</strong>{esc(text)}{stop}</p>'
+
+
+def declined_html(r: dict) -> str:
+    rows = [f"<dt>{esc(f.get('topic', '?'))}</dt><dd>not in the documents, so it declines</dd>" for f in r["req"].get("groundability", {}).get("flagged", [])]
+    rej = r["defn"].get("tools_rejected", [])
+    if rej:
+        overruled = sum(1 for t in rej if t.get("model_wanted_it"))
+        rows.append(f"<dt>{plural(len(rej), 'tool')}</dt><dd>{esc(', '.join(t.get('name', '?') for t in rej))}: rejected"
+                    + (f", {overruled} of them over the model's wish" if overruled else "") + "</dd>")
+    return f'<dl class="f-dl">{"".join(rows)}</dl>' if rows else '<p class="f-chg">Nothing: every topic in the brief is covered and no tool was turned down.</p>'
+
+
+def failing_html(r: dict, limit: int = 5) -> str:
+    fails = [x for x in r["rows"] if not x["passed"]]
+    if not fails:
+        return '<p class="f-chg">Nothing. Every test passes.</p>'
+    items = "".join(
+        f'<li><code>{esc(x["id"])}</code><p>{esc(clip(x["question"], 110))}</p><small>{esc(CAT_LABEL.get(x["v"].get("category"), "Failed"))}: '
+        f'{esc(fault_text(x["v"]))}{" · holdout test" if x["split"] == "holdout" else ""}</small></li>'
+        for x in fails[:limit]
+    )
+    more = f'<p class="f-more">And {len(fails) - limit} more in the Tests tab.</p>' if len(fails) > limit else ""
+    return f'<ul class="f-fail">{items}</ul>{more}'
+
+
+def answer_html(answer: str, claims: list[str]) -> str:
+    body = esc((answer or "(empty)").replace("**", ""))
+    for c in claims:
+        ec = esc(c.strip().rstrip("."))
+        if len(ec) > 12 and ec in body:
+            body = body.replace(ec, f"<mark>{ec}</mark>", 1)
+    paras = [p.replace("\n", "<br>") for p in re.split(r"\n\s*\n", body) if p.strip()]
+    return '<div class="f-ans">' + "".join(f"<p>{p}</p>" for p in paras) + "</div>"
+
+
+def examiner_sheet(case: dict, res: dict) -> str:
+    """B's examiner sheet: the six checks the judge made on one answer."""
+    v, resp = res.get("verdict", {}), res.get("response", {})
+    exp = case.get("expected", {})
+
+    def cell(label, value, bad=False):
+        return f'<div><span>{esc(label)}</span><span{" class=bad" if bad else ""}>{esc(value)}</span></div>'
+
+    rh, ce = v.get("retrieval_hit"), v.get("cited_expected_source")
+    facts = v.get("facts") or []
+    found = sum(1 for f in facts if f.get("present"))
+    should, did = bool(exp.get("should_refuse")), bool(resp.get("refused"))
+    refused = ("yes, correctly" if did else "no, but it should have") if should else ("yes, wrongly" if did else "no, correctly")
+    claims = v.get("unsupported_claims") or []
+    return (
+        '<div class="f-sheet">'
+        + cell("Output contract", "valid" if v.get("contract_valid", True) else "broken", not v.get("contract_valid", True))
+        + cell("Right documents found", "not checked" if rh is None else ("yes" if rh else "no"), rh is False)
+        + cell("Cited the expected source", "not checked" if ce is None else ("yes" if ce else "no"), ce is False)
+        + cell("Key facts", f"{found} of {len(facts)}" if facts else "none expected", bool(facts) and found < len(facts))
+        + cell("Claims not in the excerpts", str(len(claims)), bool(claims))
+        + cell("Declined", refused, should != did)
+        + "</div>"
+    )
 
 
 def page_explore():
@@ -406,25 +705,42 @@ def page_explore():
     if not runs:
         st.info("No completed runs yet.")
         return
-    names = [r.name for r in runs]
-    default = names.index(st.session_state["explore_run"]) if st.session_state.get("explore_run") in names else 0
-    run = runs[st.selectbox("Run", range(len(runs)), index=default, format_func=lambda i: run_label(runs[i]))]
-    st.session_state.explore_run = run.name
+    run = run_switcher(runs, "explore_run", "sw")
     r = run_summary(run)
     s = r["s"]
-    page_head(run_kind(run)[0], r["name"])
-    brief = r["brief"]
-    st.markdown(f'<p class="f-brief">{esc(brief)}</p>' + (f'<details class="f-more"><summary>Read the full brief</summary><p>{esc(brief)}</p></details>' if len(brief) > 230 else ""), unsafe_allow_html=True)
-    d_txt, d_tone = delta_pts(s.get("pass_rate"), r["base"].get("pass_rate"))
-    st.markdown('<div class="f-stats">' + stat(pct(s.get("pass_rate")), "tests passed", d_txt, d_tone) + stat(pct(s.get("holdout_pass_rate")), "on holdout tests")
-                + stat(pct(s.get("answerable_fact_recall")), "key facts recalled") + stat(pct(s.get("refusal_accuracy")), "correct refusals") + "</div>", unsafe_allow_html=True)
+    tools = [t.get("name", "?") for t in r["defn"].get("tools", [])]
+    kind = f'{run_kind(run)[0]} · {plural(len(r["docs"]), "document")} · ' + (("tools: " + ", ".join(tools)) if tools else "no tools")
+    st.markdown(
+        f'<div class="f-head">{hallmark(r, strike=True)}<div><p class="f-kind">{esc(kind)}</p>'
+        f'<h1 class="f-h1">{esc(r["name"])}</h1><p class="f-verdict">{verdict(r)}</p></div></div>'
+        + (f'<details class="f-brief"><summary>The brief it was given</summary><p>{esc(r["brief"])}</p></details>' if r["brief"] else ""),
+        unsafe_allow_html=True,
+    )
 
+    main, side = st.columns([1.55, 1], gap="large")
+    with main:
+        st.markdown('<h2 class="f-label top">Every test, as marked</h2>' + punch_strip(r), unsafe_allow_html=True)
+    with side, st.container(key="f-aside"):
+        st.markdown(
+            '<h2 class="f-label top">Still failing</h2>' + failing_html(r)
+            + '<h2 class="f-label">What the optimizer changed</h2>' + optimizer_html(r)
+            + '<h2 class="f-label">Declined on purpose</h2>' + declined_html(r),
+            unsafe_allow_html=True,
+        )
+        st.write("")
+        if st.button("Ask this agent a question", key=f"ask_{run.name}", type="primary"):
+            st.session_state.chat_run = run.name
+            st.switch_page(PAGES["chat"])
+
+    st.write("")
     tabs = st.tabs(["Scorecard", "Requirements", "Tests", "Changes", "Tournament & judge", "Agent", "Report", "Cost"])
 
     with tabs[0]:
         hist = r["hist"]
         if hist:
-            c1, c2 = st.columns(2, gap="medium")
+            st.markdown('<div class="f-stats">' + stat(pct(s.get("pass_rate")), "of all tests passed") + stat(pct(s.get("holdout_pass_rate")), "of holdout tests passed")
+                        + stat(pct(s.get("answerable_fact_recall")), "of key facts recalled") + stat(pct(s.get("refusal_accuracy")), "of refusals correct") + "</div>", unsafe_allow_html=True)
+            c1, c2 = st.columns(2, gap="large")
             with c1:
                 st.markdown("**Pass rate per round**")
                 chart_pass_rates(hist)
@@ -469,7 +785,7 @@ def page_explore():
             st.caption("No tests in this run.")
         else:
             counts = df.result.value_counts()
-            st.markdown(f"{len(df)} generated tests · **{counts.get('Pass', 0)} pass**, {counts.get('Fail', 0)} fail. Tests were generated from the documents and their facts checked against the source text.")
+            st.markdown(f"{len(df)} generated tests: **{counts.get('Pass', 0)} pass**, {counts.get('Fail', 0)} fail. Tests were generated from the documents and their facts checked against the source text.")
             f1, f2, f3 = st.columns([2, 2, 1.3])
             types = f1.multiselect("Type", sorted(df.type.unique()), placeholder="All types")
             split = f2.multiselect("Split", sorted(df.split.unique()), placeholder="Dev and holdout")
@@ -490,36 +806,43 @@ def page_explore():
                 st.caption("No tests match these filters.")
             else:
                 qmap = dict(zip(df.id, df.question))
-                pick = st.selectbox("Look at one test", list(view.id), format_func=lambda i: f"{i} · {clip(qmap.get(i, ''), 70)}")
+                ids = list(view.id)
+                first_fail = next((i for i in ids if verdicts.get(i, {}).get("verdict", {}).get("passed") is False), ids[0])
+                pick = st.selectbox("Look at one test", ids, index=ids.index(first_fail), format_func=lambda i: f"{i} · {clip(qmap.get(i, ''), 70)}")
                 res = verdicts.get(pick)
                 case = next((c for c in ev["cases"] if c.get("id") == pick), None)
                 if res and case:
                     v, resp = res.get("verdict", {}), res.get("response", {})
                     exp = case.get("expected", {})
-                    a, b = st.columns(2, gap="medium")
+                    claims = v.get("unsupported_claims") or []
+                    meta = f'{pick} · {TYPE_LABEL.get(case.get("type"), case.get("type"))} · {case.get("split", "dev")} test'
+                    st.markdown(f'<p class="f-lab">{esc(meta)}</p><p class="f-q">{esc(case.get("question"))}</p>', unsafe_allow_html=True)
+                    a, b = st.columns([1.15, 1], gap="large")
                     with a:
-                        st.markdown(f"**Question** · {TYPE_LABEL.get(case.get('type'), case.get('type'))}, {case.get('split')}")
-                        st.write(case.get("question"))
-                        st.markdown("**Expected**")
+                        cites = resp.get("citations", [])
+                        tools_used = "".join(f'<span class="chip">tool: {esc(t.get("name"))}</span>' for t in resp.get("tool_calls", []))
+                        st.markdown(
+                            f'<p class="f-lab">The agent answered{" (declined)" if resp.get("refused") else ""}</p>'
+                            + answer_html(resp.get("answer"), claims)
+                            + f'<div class="f-row">{chips(cites, "src", "no citations")}{tools_used}</div>'
+                            + ('<p class="f-lab">Claims the excerpts don\'t support</p><ul class="f-claims">' + "".join(f"<li>{esc(c)}</li>" for c in claims) + "</ul>" if claims else ""),
+                            unsafe_allow_html=True,
+                        )
+                    with b:
+                        why = (f'<p class="f-why">Passed: {esc(v.get("reason") or "every check held")}.</p>' if v.get("passed")
+                               else f'<p class="f-why bad"><b>Fault: {esc(CAT_LABEL.get(v.get("category"), "failed").lower())}.</b> {esc(fault_text(v))}.</p>')
+                        st.markdown('<p class="f-lab">The judge marked</p>' + examiner_sheet(case, res) + why, unsafe_allow_html=True)
+                        if v.get("tool_note"):
+                            st.caption(v["tool_note"])
+                    with st.expander("What it was expected to say"):
                         if exp.get("should_refuse"):
-                            st.write("Decline")
+                            st.write("Decline: the documents don't cover this, or it's out of scope.")
                         else:
                             for f in exp.get("key_facts", []) or ["(answered from a live tool)"]:
                                 st.markdown(f"- {f}")
                         st.caption(f"Source: {', '.join(exp.get('source_docs', [])) or '-'}" + (f" · tool: {exp['tool']}" if exp.get("tool") else ""))
-                    with b:
-                        st.markdown("**Agent answer**" + (" · declined" if resp.get("refused") else ""))
-                        st.write(resp.get("answer") or "(empty)")
-                        cites = resp.get("citations", [])
-                        st.markdown(f'<div class="f-row">{chips(cites, "src", "no citations")}{"".join(f"<span class=chip>tool: {esc(t.get("name"))}</span>" for t in resp.get("tool_calls", []))}</div>', unsafe_allow_html=True)
-                        verdict = f"**Judge:** {v.get('reason', '-')}" + (f" · cause: {CAT_LABEL.get(v.get('category'), v.get('category'))}" if not v.get("passed") and v.get("category") else "")
-                        (st.success if v.get("passed") else st.error)(verdict)
-                        if v.get("tool_note"):
-                            st.caption(v["tool_note"])
                         if v.get("facts"):
                             st.dataframe(pd.DataFrame(v["facts"]).rename(columns={"fact": "Fact", "present": "Found", "by": "Checked by"}), hide_index=True, width="stretch")
-                        if v.get("unsupported_claims"):
-                            st.caption("Unsupported claims: " + " · ".join(v["unsupported_claims"]))
 
     with tabs[3]:
         st.markdown(md_file(run / "changelog.md") or "No changes were made.")
@@ -588,71 +911,91 @@ def page_explore():
 
 
 def page_chat():
-    from forgeai.runner import Agent
-
     runs = sorted((p for p in RUNS.iterdir() if p.is_dir() and (p / "agent_definition.json").exists()), key=lambda p: ({"hr": 0, "spares": 1, "rehearsal": 2}.get(p.name, 9), p.name)) if RUNS.exists() else []
     if not runs:
         st.info("No agents yet. Build one on the Build page.")
         return
-    names = [p.name for p in runs]
-    default = names.index(st.session_state["chat_run"]) if st.session_state.get("chat_run") in names else 0
-    run = runs[st.selectbox("Agent", range(len(runs)), index=default, format_func=lambda i: run_label(runs[i]))]
-    st.session_state.chat_run = run.name
-    if not backend_ok():
-        st.error("No model provider is configured on this server (GROQ_API_KEY or CEREBRAS_API_KEY).")
-        return
-    if st.session_state.get("agent_path") != str(run):
-        try:
-            st.session_state.agent = Agent.load(run, get_llm())
-        except Exception as e:  # a broken or partial run must not take the page down
-            st.error(f"This agent could not be loaded: {e}")
-            return
-        st.session_state.agent_path = str(run)
+    run = run_switcher(runs, "chat_run", "ch")
+    r = run_summary(run)
+    live = backend_ok()
+
+    agent = None
+    if live:
+        from forgeai.runner import Agent
+
+        if st.session_state.get("agent_path") != str(run):
+            try:
+                st.session_state.agent = Agent.load(run, get_llm())
+            except Exception as e:  # a broken or partial run must not take the page down
+                st.error(f"This agent could not be loaded: {e}")
+                return
+            st.session_state.agent_path = str(run)
+            st.session_state.history = []
+        agent = st.session_state.agent
+    st.session_state.setdefault("history", [])
+    if not live:
         st.session_state.history = []
-    agent = st.session_state.agent
-    page_head("Chat", humanize(agent.defn.get("name", run.name)))
-    st.markdown(
-        f'<div class="f-row"><span class="lab">Tools</span><span class="vals">{chips(agent.tool_names, "ok")}</span></div>'
-        f'<div class="f-row"><span class="lab">Documents</span><span class="vals">{chips([d.id for d in agent.docs], "src")}</span></div>',
-        unsafe_allow_html=True,
-    )
 
-    ev = load_json(run / "evalset.json") or {"cases": []}
-    cases = ev.get("cases", [])
-    examples = [c["question"] for c in cases if c.get("type") in ("single", "cross", "tool")][:4] + [c["question"] for c in cases if c.get("type") in ("refusal", "not_in_docs")][:2]
-    if examples and not st.session_state.history:
-        n_ok = min(4, len([c for c in cases if c.get("type") in ("single", "cross", "tool")]))
-        st.caption("Questions taken from its generated tests." + (" The last ones are questions it should decline." if len(examples) > n_ok else ""))
-        box = st.container(key="f-ex")
-        for i, q in enumerate(examples[:6]):
-            if box.button(clip(q, 90), key=f"ex{run.name}{i}", width="stretch", help=q):
-                st.session_state.pending_q = q
-                st.rerun()
+    tools = agent.tool_names if agent else [t.get("name", "?") for t in r["defn"].get("tools", [])]
+    docs = [d.id for d in agent.docs] if agent else r["docs"]
+    flagged = [f.get("topic", "?") for f in r["req"].get("groundability", {}).get("flagged", [])]
+    page_head(f"Chat · {run_kind(run)[0]}", r["name"],
+              f"Answers only from its {plural(len(docs), 'document')}, and cites the excerpt each answer came from.")
 
-    for turn in st.session_state.history:
-        st.chat_message("user").write(turn["question"])
-        render_answer(turn["res"])
+    main, side = st.columns([1.9, 1], gap="large")
+    with side, st.container(key="f-aside"):
+        st.markdown(
+            '<h2 class="f-label top">Documents</h2>' + f'<div class="f-row">{chips(docs, "src", "none")}</div>'
+            + '<h2 class="f-label">Tools</h2>' + f'<div class="f-row">{chips(tools, "ok", "none: it needs no tool")}</div>'
+            + ('<h2 class="f-label">It declines</h2>' + f'<div class="f-row">{chips(flagged, "warn")}</div>' if flagged else ""),
+            unsafe_allow_html=True,
+        )
+    with main:
+        st.write("")
+        if not live:
+            st.markdown('<p class="f-off">Chat is switched off on this copy: no model key is set on the server, so the agent can\'t answer. '
+                        "Its documents, tools and test questions are all here, and every graded answer is on its run page.</p>", unsafe_allow_html=True)
+            st.write("")
+        cases = r["evalset"].get("cases", [])
+        answerable = [c["question"] for c in cases if c.get("type") in ("single", "cross", "tool")][:4]
+        examples = answerable + [c["question"] for c in cases if c.get("type") in ("refusal", "not_in_docs")][:2]
+        if examples and not st.session_state.history:
+            st.markdown('<p class="f-note">Questions taken from its generated tests.' + (" The last two are ones it should decline." if len(examples) > len(answerable) else "") + "</p>",
+                        unsafe_allow_html=True)
+            box = st.container(key="f-ex")
+            for i, q in enumerate(examples[:6]):
+                if box.button(clip(q, 90), key=f"ex{run.name}{i}", width="stretch", help=q, disabled=not live):
+                    st.session_state.pending_q = q
+                    st.rerun()
 
-    used = len(st.session_state.history)
-    if used:
-        if st.button("Clear conversation", icon=":material/refresh:"):
+        for turn in st.session_state.history:
+            st.chat_message("user").write(turn["question"])
+            render_answer(turn["res"])
+
+        used = len(st.session_state.history)
+        if used and st.button("Clear conversation", icon=":material/refresh:"):
             st.session_state.history = []
             st.rerun()
+
+    if not live:
+        st.chat_input("Chat is off: no model key on this server", disabled=True)
+        return
     q = st.chat_input("Ask a question" if used < CHAT_LIMIT else f"Limit of {CHAT_LIMIT} questions per session reached", disabled=used >= CHAT_LIMIT)
     q = q or st.session_state.pop("pending_q", None)
     if q:
         q = q.strip()[:1000]
-        st.chat_message("user").write(q)
-        with st.spinner("Searching the documents..."):
-            try:
-                hist = [{"question": t["question"], "answer": t["res"]["answer"]} for t in st.session_state.history]
-                res = agent.ask(q, hist, stage="chat", enforce_budget=False)
-            except LLMError as e:
-                st.error(str(e))
-                return
-            except Exception as e:
-                st.error(f"Something went wrong while answering: {e}")
-                return
+        with main:
+            st.chat_message("user").write(q)
+            with st.spinner("Searching the documents..."):
+                try:
+                    hist = [{"question": t["question"], "answer": t["res"]["answer"]} for t in st.session_state.history]
+                    res = agent.ask(q, hist, stage="chat", enforce_budget=False)
+                except LLMError as e:
+                    st.error(str(e))
+                    return
+                except Exception as e:
+                    st.error(f"Something went wrong while answering: {e}")
+                    return
         st.session_state.history.append({"question": q, "res": res})
         st.rerun()  # redraw from history: hides the example buttons, shows "Clear conversation"
 
@@ -691,12 +1034,16 @@ def safe_run_name(name: str) -> str:
 
 def page_build():
     page_head("Factory", "Build an agent", "Write a brief, add documents, and ForgeAI does the rest. In interactive mode it asks you up to five questions and lets you approve the requirements before it builds.")
+    st.write("")
     if not backend_ok():
-        st.error("No model provider is configured on this server (GROQ_API_KEY or CEREBRAS_API_KEY).")
+        st.markdown('<p class="f-off">Building is switched off on this copy: no model key is set on the server (GROQ_API_KEY or CEREBRAS_API_KEY). '
+                    "The three finished runs are on the Runs page.</p>", unsafe_allow_html=True)
         return
     code = os.environ.get("FORGEAI_ACCESS_CODE")
     if code and not st.session_state.get("unlocked"):
-        st.info("A build makes a few thousand model calls on the host's free quota, so this page needs the reviewer access code. Browsing runs and chatting with agents don't.", icon=":material/lock:")
+        st.markdown('<p class="f-off">A build makes a few thousand model calls on the host\'s free quota, so this page needs the reviewer access code. '
+                    "Browsing runs and chatting with agents don't.</p>", unsafe_allow_html=True)
+        st.write("")
         with st.form("unlock"):
             entered = st.text_input("Access code", type="password")
             if st.form_submit_button("Unlock", type="primary"):
@@ -715,7 +1062,7 @@ def page_build():
         ready = bool(brief.strip()) and bool(files)
         if not ready:
             st.caption("Add a brief and at least one document to start.")
-        if st.button("Start", type="primary", disabled=not ready, icon=":material/play_arrow:"):
+        if st.button("Start", type="primary", disabled=not ready):
             safe = safe_run_name(name)
             docs_dir = UPLOADS / safe
             docs_dir.mkdir(parents=True, exist_ok=True)
@@ -738,7 +1085,7 @@ def page_build():
                         st.session_state.build = {"step": "input"}
                         st.rerun()
                     return
-        st.markdown(f'<p class="f-h2">A few questions ({len(b["qa"])} of at most 5)</p><p class="f-note">Each answer is pre-filled with ForgeAI\'s best guess from the brief. Change what\'s wrong.</p>', unsafe_allow_html=True)
+        st.markdown(f'<h2 class="f-h2" style="margin-top:16px">A few questions ({len(b["qa"])} of at most 5)</h2><p class="f-note">Each answer is pre-filled with ForgeAI\'s best guess from the brief. Change what\'s wrong.</p>', unsafe_allow_html=True)
         with st.form("qa"):
             answers = []
             for i, x in enumerate(b["qa"]):
@@ -768,7 +1115,7 @@ def page_build():
                 b["req"] = out["requirements"]
                 s.update(label="Requirements ready for review", state="complete", expanded=False)
         req = b["req"]
-        st.markdown('<p class="f-h2">Review the requirements</p><p class="f-note">Nothing is built until you approve.</p>', unsafe_allow_html=True)
+        st.markdown('<h2 class="f-h2" style="margin-top:16px">Review the requirements</h2><p class="f-note">Nothing is built until you approve.</p>', unsafe_allow_html=True)
         for f in req.get("groundability", {}).get("flagged", []):
             st.warning(f"**{f.get('topic')}** can't be answered from these documents, so the agent will decline it. ({f.get('why', '')})")
         from forgeai.intake import render_requirements_md
@@ -777,7 +1124,7 @@ def page_build():
             st.markdown(md_file_text(render_requirements_md(req)))
         edited = st.text_area("Edit as JSON (optional)", json.dumps({k: req[k] for k in ("scope", "audience", "tone", "must_answer", "must_refuse", "capabilities", "escalation") if k in req}, indent=2), height=280)
         c1, c2 = st.columns(2)
-        if c1.button("Approve and build", type="primary", width="stretch", icon=":material/check:"):
+        if c1.button("Approve and build", type="primary", width="stretch"):
             try:
                 patch = json.loads(edited)
                 if not isinstance(patch, dict):
@@ -836,9 +1183,12 @@ PAGES = {
 }
 
 pg = st.navigation(list(PAGES.values()), position="hidden")
-# Own nav bar: Streamlit's top navigation collapses into a hidden sidebar on phones.
-with st.container(key="f-nav"):
-    st.markdown('<span class="f-brand">ForgeAI</span>', unsafe_allow_html=True)
+# Own top bar: Streamlit's top navigation collapses into a hidden sidebar on phones.
+with st.container(key="f-nav", horizontal=True):
+    st.markdown('<p class="f-brand">ForgeAI</p>', unsafe_allow_html=True)
     for p in PAGES.values():
-        st.page_link(p, label=p.title, icon=p.icon)
+        st.page_link(p, label=p.title)
+cur = next((i for i, p in enumerate(PAGES.values()) if p.title == pg.title), 0)
+st.html(f"<style>.st-key-f-nav > div:nth-child({cur + 2}) [data-testid='stPageLink-NavLink']{{box-shadow:inset 0 -3px 0 {GOLD}}}"
+        f".st-key-f-nav > div:nth-child({cur + 2}) [data-testid='stPageLink-NavLink'] p{{color:{INK};font-weight:650}}</style>")
 pg.run()
