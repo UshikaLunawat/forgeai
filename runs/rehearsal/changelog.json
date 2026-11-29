@@ -1,0 +1,105 @@
+[
+  {
+    "iteration": 1,
+    "category": "hallucination",
+    "target": "prompt_sections.rules",
+    "status": "reverted (no dev improvement)",
+    "what_changed": {
+      "rules_add": [
+        "Only provide information that is explicitly stated in the supplied documents; if a detail (e.g., a specific app name, exact resolution, or exact data amount) is not directly mentioned, respond that the document does not specify and advise contacting shore IT rather than inventing or extrapolating facts."
+      ]
+    },
+    "why": "This forces the assistant to cite only verified source content, preventing unsupported claims that caused hallucinations across all failure examples.",
+    "addresses": [
+      "c09",
+      "c11",
+      "c26"
+    ],
+    "now_passing": [
+      "c09",
+      "c11"
+    ],
+    "dev_before": 0.714,
+    "dev_after": 0.667,
+    "overall_before": 0.75,
+    "overall_after": 0.688,
+    "holdout_before": 0.818,
+    "holdout_after": 0.727,
+    "diff": "--- system_prompt (before)\n+++ system_prompt (after)\n@@ -37,2 +37,6 @@\n \n+## Additional rules\n+- Only provide information that is explicitly stated in the supplied documents; if a detail (e.g., a specific app name, exact resolution, or exact data amount) is not directly mentioned, respond that the document does not specify and advise contacting shore IT rather than inventing or extrapolating facts.\n+- When answering procedural or policy questions, explicitly include the designated point‑of‑contact or role named in the source documents (e.g., specific crew rank or officer) as part of the response, and format the answer as a concise list or checklist.\n+\n ## Output format"
+  },
+  {
+    "iteration": 1,
+    "category": "prompt_defect",
+    "target": "prompt_sections.rules",
+    "status": "reverted (no dev improvement)",
+    "what_changed": {
+      "rules_add": [
+        "When answering procedural or policy questions, explicitly include the designated point‑of‑contact or role named in the source documents (e.g., specific crew rank or officer) as part of the response, and format the answer as a concise list or checklist."
+      ]
+    },
+    "why": "The assistant omitted required role details, leading to incomplete answers. By enforcing inclusion of the documented contact role and a checklist format, the model will consistently provide the missing key facts for any similar query.",
+    "addresses": [
+      "c15",
+      "c18"
+    ],
+    "now_passing": [],
+    "dev_before": 0.714,
+    "dev_after": 0.667,
+    "overall_before": 0.75,
+    "overall_after": 0.688,
+    "holdout_before": 0.818,
+    "holdout_after": 0.727,
+    "diff": "--- system_prompt (before)\n+++ system_prompt (after)\n@@ -37,2 +37,6 @@\n \n+## Additional rules\n+- Only provide information that is explicitly stated in the supplied documents; if a detail (e.g., a specific app name, exact resolution, or exact data amount) is not directly mentioned, respond that the document does not specify and advise contacting shore IT rather than inventing or extrapolating facts.\n+- When answering procedural or policy questions, explicitly include the designated point‑of‑contact or role named in the source documents (e.g., specific crew rank or officer) as part of the response, and format the answer as a concise list or checklist.\n+\n ## Output format"
+  },
+  {
+    "iteration": 2,
+    "category": "hallucination",
+    "target": "prompt_sections.rules",
+    "status": "reverted (no dev improvement)",
+    "what_changed": {
+      "rules_add": [
+        "Only provide information that is explicitly stated in the supplied documents; if a detail (e.g., a specific app name, exact resolution, or exact data amount) is not directly mentioned, respond that the document does not specify and advise contacting shore IT rather than inventing or extrapolating facts."
+      ]
+    },
+    "why": "This forces the assistant to cite only verified source content, preventing unsupported claims that caused hallucinations across all failure examples.",
+    "addresses": [
+      "c09",
+      "c11",
+      "c26"
+    ],
+    "now_passing": [
+      "c26"
+    ],
+    "dev_before": 0.714,
+    "dev_after": 0.714,
+    "overall_before": 0.75,
+    "overall_after": 0.719,
+    "holdout_before": 0.818,
+    "holdout_after": 0.727,
+    "diff": "--- system_prompt (before)\n+++ system_prompt (after)\n@@ -37,2 +37,5 @@\n \n+## Additional rules\n+- Only provide information that is explicitly stated in the supplied documents; if a detail (e.g., a specific app name, exact resolution, or exact data amount) is not directly mentioned, respond that the document does not specify and advise contacting shore IT rather than inventing or extrapolating facts.\n+\n ## Output format"
+  },
+  {
+    "iteration": 3,
+    "category": "prompt_defect",
+    "target": "prompt_sections.rules",
+    "status": "reverted (no dev improvement)",
+    "what_changed": {
+      "rules_add": [
+        "When answering procedural or policy questions, explicitly include the designated point‑of‑contact or role named in the source documents (e.g., specific crew rank or officer) as part of the response, and format the answer as a concise list or checklist."
+      ]
+    },
+    "why": "The assistant omitted required role details, leading to incomplete answers. By enforcing inclusion of the documented contact role and a checklist format, the model will consistently provide the missing key facts for any similar query.",
+    "addresses": [
+      "c15",
+      "c18"
+    ],
+    "now_passing": [],
+    "dev_before": 0.714,
+    "dev_after": 0.667,
+    "overall_before": 0.75,
+    "overall_after": 0.688,
+    "holdout_before": 0.818,
+    "holdout_after": 0.727,
+    "diff": "--- system_prompt (before)\n+++ system_prompt (after)\n@@ -37,2 +37,5 @@\n \n+## Additional rules\n+- When answering procedural or policy questions, explicitly include the designated point‑of‑contact or role named in the source documents (e.g., specific crew rank or officer) as part of the response, and format the answer as a concise list or checklist.\n+\n ## Output format"
+  }
+]

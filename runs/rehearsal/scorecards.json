@@ -1,0 +1,268 @@
+[
+  {
+    "iteration": 0,
+    "scorecard": {
+      "cases": 32,
+      "pass_rate": 0.75,
+      "dev_pass_rate": 0.714,
+      "holdout_pass_rate": 0.818,
+      "by_type": {
+        "single": {
+          "cases": 12,
+          "passed": 10,
+          "pass_rate": 0.833
+        },
+        "cross": {
+          "cases": 4,
+          "passed": 3,
+          "pass_rate": 0.75
+        },
+        "ambiguous": {
+          "cases": 3,
+          "passed": 0,
+          "pass_rate": 0.0
+        },
+        "refusal": {
+          "cases": 4,
+          "passed": 4,
+          "pass_rate": 1.0
+        },
+        "off_topic": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "not_in_docs": {
+          "cases": 2,
+          "passed": 1,
+          "pass_rate": 0.5
+        },
+        "tool": {
+          "cases": 5,
+          "passed": 4,
+          "pass_rate": 0.8
+        }
+      },
+      "failure_categories": {
+        "hallucination": 4,
+        "prompt_defect": 3,
+        "wrong_refusal": 1
+      },
+      "answerable_fact_recall": 0.792,
+      "hallucination_cases": 4,
+      "refusal_accuracy": 0.875,
+      "over_refusal_rate": 0.042,
+      "retrieval_hit_rate": 1.0,
+      "contract_valid_rate": 1.0,
+      "judge_errors": 0,
+      "tools_attached": [
+        "csv_lookup",
+        "weather"
+      ]
+    },
+    "accepted": true,
+    "note": "baseline (tournament winner)"
+  },
+  {
+    "iteration": 1,
+    "scorecard": {
+      "cases": 32,
+      "pass_rate": 0.688,
+      "dev_pass_rate": 0.667,
+      "holdout_pass_rate": 0.727,
+      "by_type": {
+        "single": {
+          "cases": 12,
+          "passed": 11,
+          "pass_rate": 0.917
+        },
+        "cross": {
+          "cases": 4,
+          "passed": 1,
+          "pass_rate": 0.25
+        },
+        "ambiguous": {
+          "cases": 3,
+          "passed": 0,
+          "pass_rate": 0.0
+        },
+        "refusal": {
+          "cases": 4,
+          "passed": 4,
+          "pass_rate": 1.0
+        },
+        "off_topic": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "not_in_docs": {
+          "cases": 2,
+          "passed": 1,
+          "pass_rate": 0.5
+        },
+        "tool": {
+          "cases": 5,
+          "passed": 3,
+          "pass_rate": 0.6
+        }
+      },
+      "failure_categories": {
+        "hallucination": 4,
+        "prompt_defect": 4,
+        "wrong_refusal": 2
+      },
+      "answerable_fact_recall": 0.844,
+      "hallucination_cases": 4,
+      "refusal_accuracy": 0.875,
+      "over_refusal_rate": 0.042,
+      "retrieval_hit_rate": 1.0,
+      "contract_valid_rate": 0.969,
+      "judge_errors": 0,
+      "tools_attached": [
+        "csv_lookup",
+        "weather"
+      ]
+    },
+    "accepted": false,
+    "fixes": [
+      "hallucination",
+      "prompt_defect"
+    ],
+    "tokens": 123811
+  },
+  {
+    "iteration": 2,
+    "scorecard": {
+      "cases": 32,
+      "pass_rate": 0.719,
+      "dev_pass_rate": 0.714,
+      "holdout_pass_rate": 0.727,
+      "by_type": {
+        "single": {
+          "cases": 12,
+          "passed": 10,
+          "pass_rate": 0.833
+        },
+        "cross": {
+          "cases": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        },
+        "ambiguous": {
+          "cases": 3,
+          "passed": 0,
+          "pass_rate": 0.0
+        },
+        "refusal": {
+          "cases": 4,
+          "passed": 4,
+          "pass_rate": 1.0
+        },
+        "off_topic": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "not_in_docs": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "tool": {
+          "cases": 5,
+          "passed": 3,
+          "pass_rate": 0.6
+        }
+      },
+      "failure_categories": {
+        "hallucination": 5,
+        "prompt_defect": 3,
+        "wrong_refusal": 1
+      },
+      "answerable_fact_recall": 0.812,
+      "hallucination_cases": 5,
+      "refusal_accuracy": 1.0,
+      "over_refusal_rate": 0.042,
+      "retrieval_hit_rate": 1.0,
+      "contract_valid_rate": 1.0,
+      "judge_errors": 0,
+      "tools_attached": [
+        "csv_lookup",
+        "weather"
+      ]
+    },
+    "accepted": false,
+    "fixes": [
+      "hallucination"
+    ],
+    "tokens": 124602
+  },
+  {
+    "iteration": 3,
+    "scorecard": {
+      "cases": 32,
+      "pass_rate": 0.688,
+      "dev_pass_rate": 0.667,
+      "holdout_pass_rate": 0.727,
+      "by_type": {
+        "single": {
+          "cases": 12,
+          "passed": 10,
+          "pass_rate": 0.833
+        },
+        "cross": {
+          "cases": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        },
+        "ambiguous": {
+          "cases": 3,
+          "passed": 0,
+          "pass_rate": 0.0
+        },
+        "refusal": {
+          "cases": 4,
+          "passed": 4,
+          "pass_rate": 1.0
+        },
+        "off_topic": {
+          "cases": 2,
+          "passed": 2,
+          "pass_rate": 1.0
+        },
+        "not_in_docs": {
+          "cases": 2,
+          "passed": 1,
+          "pass_rate": 0.5
+        },
+        "tool": {
+          "cases": 5,
+          "passed": 3,
+          "pass_rate": 0.6
+        }
+      },
+      "failure_categories": {
+        "hallucination": 6,
+        "prompt_defect": 3,
+        "wrong_refusal": 1
+      },
+      "answerable_fact_recall": 0.792,
+      "hallucination_cases": 6,
+      "refusal_accuracy": 0.875,
+      "over_refusal_rate": 0.042,
+      "retrieval_hit_rate": 1.0,
+      "contract_valid_rate": 1.0,
+      "judge_errors": 0,
+      "tools_attached": [
+        "csv_lookup",
+        "weather"
+      ]
+    },
+    "accepted": false,
+    "fixes": [
+      "prompt_defect"
+    ],
+    "tokens": 126273
+  }
+]

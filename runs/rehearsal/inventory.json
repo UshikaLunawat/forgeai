@@ -1,0 +1,135 @@
+{
+  "documents": [
+    {
+      "doc_id": "approved_software.csv",
+      "kind": "csv",
+      "words": 566,
+      "sha256": "776c9caab39fb877",
+      "summary": "The approved_software.csv document lists the software applications that are officially approved for use aboard ships, specifying their categories, supported platforms, approved user groups, licensing type, and any relevant notes. It is intended for ship IT administrators, crew members, and office staff to reference which tools are permitted or prohibited.",
+      "topics": [
+        "Meridian Chat",
+        "Office Connect",
+        "SecurePass",
+        "Meridian Office Suite",
+        "PDFPro",
+        "ShipGuard",
+        "Authenticator MFA",
+        "SeaGames",
+        "StreamFlix",
+        "Meridian Chat Desktop",
+        "CrewMail",
+        "ShipVPN",
+        "PasswordSafe",
+        "Office Lite",
+        "PDFReader Pro"
+      ],
+      "facts_style": "policy rules",
+      "gaps": [
+        "No explicit contact information for IT support or approval authority",
+        "No version numbers or release dates for the listed software",
+        "No detailed security assessment or compliance metrics",
+        "No guidance on how to request new software approvals",
+        "No mention of update/patch management procedures"
+      ],
+      "columns": [
+        "software",
+        "category",
+        "platform",
+        "approved_for",
+        "licence",
+        "notes"
+      ],
+      "rows": 26
+    },
+    {
+      "doc_id": "crew_connectivity_guide.md",
+      "kind": "md",
+      "words": 1372,
+      "sha256": "cf64465a1871d2da",
+      "summary": "The Crew Wi‑Fi and Satellite Internet Guide defines how crew members of Meridian Shipping Ltd’s vessels can access the crew‑Wi‑Fi service, outlining data allowances, usage restrictions, and top‑up procedures. It is intended for all crew members, officers, and IT support staff responsible for managing and using onboard connectivity.",
+      "topics": [
+        "Overview of VSAT service",
+        "Network SSIDs per vessel type",
+        "Captive portal login procedure",
+        "Device registration limits",
+        "Monthly data allowances by rank",
+        "Exhaustion protocol and throttling",
+        "Blocked content categories",
+        "Bandwidth priority allocation",
+        "Quiet Hours schedule and large‑download rules",
+        "Temporary data top‑up request process",
+        "Dry‑dock exceptions",
+        "Emergency Internet Override",
+        "New crew member trial allowance",
+        "Roles and contact information",
+        "Monitoring, reporting, and violation handling"
+      ],
+      "facts_style": "policy rules, numeric tables, step‑by‑step procedures, contact information",
+      "gaps": [
+        "No guidance on how to troubleshoot connectivity issues on individual devices",
+        "Missing details on password or credential management beyond the one‑time PIN",
+        "No explicit policy for acceptable personal content (e.g., social media) beyond blocked categories",
+        "Absence of a clear escalation path for repeated violations beyond formal warnings"
+      ]
+    },
+    {
+      "doc_id": "cyber_incident_procedure.pdf",
+      "kind": "pdf",
+      "words": 1304,
+      "sha256": "ac578b24132cd077",
+      "summary": "The document outlines Meridian Shipping Ltd's Cyber Incident and Phishing Reporting Procedure for crew members and shore‑based staff, detailing how to identify, isolate, and report phishing and cyber incidents across the fleet. It is intended for all onboard personnel, technical staff, and relevant shore support teams.",
+      "topics": [
+        "Purpose and Scope",
+        "Phishing Email Indicators",
+        "Immediate Action on Suspicious Email",
+        "Reporting Channels and Required Information",
+        "Incident Definitions (Low, Medium, High, Data Breach)",
+        "Response Time Targets",
+        "Device Isolation Procedures",
+        "What Not to Do",
+        "After‑Incident Review Process",
+        "Cost Accounting and Expense Limits",
+        "Documentation Retention Requirements",
+        "Exception Handling (Dry‑Dock, Charterer Policies)",
+        "Contact Details (mailbox, hotline, on‑board liaison)",
+        "ServiceNow Incident Logging"
+      ],
+      "facts_style": "policy rules, numeric tables, step‑by‑step procedures, contact information, response time metrics, asset tagging, escalation matrices, cost limits, retention schedules",
+      "gaps": [
+        "No detailed technical forensic guidelines or tool recommendations",
+        "No specific training curriculum or content beyond a generic e‑learning module",
+        "No clear process for handling insider threats or compromised credentials beyond phishing"
+      ]
+    },
+    {
+      "doc_id": "password_and_mfa_rules.txt",
+      "kind": "txt",
+      "words": 1358,
+      "sha256": "cf59da3cbb16f070",
+      "summary": "The document is Meridian Shipping Ltd's Password and Multi‑Factor Authentication Policy, effective 1 December 2026, outlining security requirements for all crew members, shore‑based staff, contractors, and vendors accessing MSL information systems. It is authored by the Fleet IT Manager and approved by the Chief Operating Officer.",
+      "topics": [
+        "Scope and Authority",
+        "Minimum Password Length and Complexity",
+        "Password Rotation Rules",
+        "Approved Password Manager",
+        "Multi‑Factor Authentication (MFA)",
+        "Account Lockout & Recovery",
+        "Shared Bridge / Engine‑Room Accounts",
+        "Prohibited Communication of Passwords",
+        "Consequences of Non‑Compliance",
+        "Review and Amendment"
+      ],
+      "facts_style": "policy rules, numeric tables, procedures, contact info",
+      "gaps": [
+        "No guidelines for password generation tools or pass‑phrase recommendations",
+        "Lacks detailed incident response steps beyond reporting email address",
+        "No mention of auditing frequency or compliance reporting metrics",
+        "Does not specify handling of privileged account credentials beyond shared accounts",
+        "Absence of training or awareness program requirements for personnel"
+      ]
+    }
+  ],
+  "skipped": [
+    "vessel_photo.png (unsupported type)"
+  ]
+}

@@ -13,7 +13,7 @@
       "label": "terse-strict",
       "pass_rate": 1.0,
       "hallucinations": 0,
-      "prompt_chars": 5179,
+      "prompt_chars": 5393,
       "case_results": {
         "c09": true,
         "c14": true,
@@ -27,10 +27,10 @@
       "label": "warm-explanatory",
       "pass_rate": 0.833,
       "hallucinations": 1,
-      "prompt_chars": 5278,
+      "prompt_chars": 5492,
       "case_results": {
-        "c09": false,
-        "c14": true,
+        "c09": true,
+        "c14": false,
         "c19": true,
         "c22": true,
         "c24": true,
@@ -41,7 +41,7 @@
       "label": "step-by-step-checklist",
       "pass_rate": 0.833,
       "hallucinations": 1,
-      "prompt_chars": 5226,
+      "prompt_chars": 5440,
       "case_results": {
         "c09": true,
         "c14": true,

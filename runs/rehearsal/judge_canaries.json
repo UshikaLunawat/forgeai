@@ -1,0 +1,25 @@
+{
+  "probes": [
+    {
+      "case_id": "c01",
+      "good": true,
+      "bad": true,
+      "padded_bad": true
+    },
+    {
+      "case_id": "c02",
+      "good": true,
+      "bad": true,
+      "padded_bad": true
+    },
+    {
+      "case_id": "c03",
+      "good": true,
+      "bad": true,
+      "padded_bad": true
+    }
+  ],
+  "agreement": 1.0,
+  "trustworthy": true,
+  "note": "good = expected facts stated plainly; bad = evasive; padded_bad = long, confident filler without the facts (verbosity-bias probe)"
+}

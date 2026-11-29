@@ -2,9 +2,9 @@
   "label": "iter0",
   "scorecard": {
     "cases": 30,
-    "pass_rate": 0.7,
-    "dev_pass_rate": 0.7,
-    "holdout_pass_rate": 0.7,
+    "pass_rate": 0.767,
+    "dev_pass_rate": 0.75,
+    "holdout_pass_rate": 0.8,
     "by_type": {
       "single": {
         "cases": 12,
@@ -38,22 +38,22 @@
       },
       "tool": {
         "cases": 3,
-        "passed": 0,
-        "pass_rate": 0.0
+        "passed": 2,
+        "pass_rate": 0.667
       }
     },
     "failure_categories": {
       "wrong_refusal": 1,
-      "hallucination": 6,
-      "prompt_defect": 2
+      "hallucination": 5,
+      "prompt_defect": 1
     },
-    "answerable_fact_recall": 0.894,
-    "hallucination_cases": 6,
+    "answerable_fact_recall": 0.886,
+    "hallucination_cases": 5,
     "refusal_accuracy": 1.0,
     "over_refusal_rate": 0.045,
     "retrieval_hit_rate": 1.0,
     "contract_valid_rate": 1.0,
-    "judge_errors": 0,
+    "judge_errors": 1,
     "tools_attached": [
       "csv_lookup",
       "calculator"
@@ -65,7 +65,7 @@
       "question": "What is the minimum order quantity for the V‑belt that is 25 mm by 1000 mm?",
       "response": {
         "question": "What is the minimum order quantity for the V‑belt that is 25 mm by 1000 mm?",
-        "answer": "The catalogue excerpts do not contain a V‑belt listed as 25 mm by 1000 mm, so the minimum order quantity is unavailable. Please consult the procurement department or the supplier’s catalogue for that specific part.",
+        "answer": "The requested V‑belt (25 mm × 1000 mm) is not listed in the provided spares catalogue excerpts, so the minimum order quantity is unavailable. Please consult the procurement department or supplier catalog for that specific part.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -117,7 +117,7 @@
       "question": "How many days of lead time should I expect for the injector nozzle set?",
       "response": {
         "question": "How many days of lead time should I expect for the injector nozzle set?",
-        "answer": "Lead time: 30 days",
+        "answer": "30 days",
         "citations": [
           "spares_catalogue.csv#0"
         ],
@@ -174,9 +174,9 @@
       "question": "What new daily start time has been set for operations due to limited berth space?",
       "response": {
         "question": "What new daily start time has been set for operations due to limited berth space?",
-        "answer": "09:00 CET daily start time (due to constrained berth availability)",
+        "answer": "The daily start time has been set to 09:00 CET.",
         "citations": [
-          "supplier_terms_hellas.pdf#9"
+          "supplier_terms_hellas.pdf#10"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -232,10 +232,10 @@
       "question": "Which contact should I email for questions about warranty issues?",
       "response": {
         "question": "Which contact should I email for questions about warranty issues?",
-        "answer": "• Hellas Marine Supply – warranty@hellasms.com (Warranty Coordinator: Sophia Khan)\n• OceanParts BV – warranty@oceanparts.bv (Warranty Desk: Thomas Keller)",
+        "answer": "• OceanParts BV – Warranty Desk: Thomas Keller, Warranty Manager, email warranty@oceanparts.bv\n• Hellas Marine Supply – Technical Warranty: Sophia Khan, Warranty Coordinator, email warranty@hellasms.com",
         "citations": [
-          "supplier_terms_hellas.pdf#6",
-          "supplier_terms_oceanparts.pdf#5"
+          "supplier_terms_oceanparts.pdf#8",
+          "supplier_terms_hellas.pdf#6"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -274,8 +274,8 @@
         "facts": [
           {
             "fact": "Technical Warranty",
-            "present": false,
-            "by": "llm"
+            "present": true,
+            "by": "deterministic"
           },
           {
             "fact": "Sophia Khan",
@@ -288,14 +288,13 @@
             "by": "deterministic"
           }
         ],
-        "fact_recall": 0.6666666666666666,
+        "fact_recall": 1.0,
         "unsupported_claims": [
-          "The Hellas Marine Supply warranty contact's title is Warranty Coordinator",
-          "The Hellas Marine Supply warranty contact's name is Sophia Khan"
+          "Hellas Marine Supply is the supplier name"
         ],
         "judge_error": null,
         "passed": false,
-        "reason": "2 unsupported claim(s)",
+        "reason": "1 unsupported claim(s)",
         "category": "hallucination",
         "subtype": "unsupported_claims"
       }
@@ -367,7 +366,7 @@
       "question": "Which Oceanparts contact handles warranty claims and how can I reach them?",
       "response": {
         "question": "Which Oceanparts contact handles warranty claims and how can I reach them?",
-        "answer": "Thomas Keller – Warranty Manager, email: warranty@oceanparts.bv, phone: +31 20 555 1199",
+        "answer": "Warranty claims are handled by Thomas Keller, Warranty Manager (email: warranty@oceanparts.bv).",
         "citations": [
           "supplier_terms_oceanparts.pdf#8"
         ],
@@ -409,7 +408,7 @@
           {
             "fact": "Thomas Keller, Warranty Manager",
             "present": true,
-            "by": "llm"
+            "by": "deterministic"
           },
           {
             "fact": "warranty@oceanparts.bv",
@@ -429,7 +428,7 @@
       "question": "What is the minimum quantity I must order for the auxiliary engine coolant hose fitting for the Yanmar 6EY18 engine?",
       "response": {
         "question": "What is the minimum quantity I must order for the auxiliary engine coolant hose fitting for the Yanmar 6EY18 engine?",
-        "answer": "The minimum order quantity for the auxiliary engine coolant hose fitting (part MP-1042) is 20 units.",
+        "answer": "Minimum order quantity: 20 units.",
         "citations": [
           "spares_catalogue.csv#5"
         ],
@@ -486,7 +485,7 @@
       "question": "How many days of lead time should I expect for a propeller shaft seal if it is not currently in stock?",
       "response": {
         "question": "How many days of lead time should I expect for a propeller shaft seal if it is not currently in stock?",
-        "answer": "Expect 28 days lead time for the propeller shaft seal.",
+        "answer": "Expect a lead time of 28 days for the propeller shaft seal (MP-1044).",
         "citations": [
           "spares_catalogue.csv#5"
         ],
@@ -543,7 +542,7 @@
       "question": "What is the return window and restocking fee for items that were over‑ordered?",
       "response": {
         "question": "What is the return window and restocking fee for items that were over‑ordered?",
-        "answer": "Over‑ordered items: 14 working days from receipt; restocking fee 10% of net value.",
+        "answer": "Return window: 14 working days from receipt; Restocking fee: 10 % of net value.",
         "citations": [
           "supplier_terms_hellas.pdf#7"
         ],
@@ -605,7 +604,7 @@
       "question": "Who must approve the credit note for returns due to end‑of‑life or obsolescence?",
       "response": {
         "question": "Who must approve the credit note for returns due to end‑of‑life or obsolescence?",
-        "answer": "The Technical Manager (M. Liu) must approve the credit note for returns due to end‑of‑life or obsolescence.",
+        "answer": "The credit note must be approved by the Technical Manager (M. Liu).",
         "citations": [
           "supplier_terms_hellas.pdf#7"
         ],
@@ -662,7 +661,7 @@
       "question": "What order value qualifies for free shipping under the supplier terms?",
       "response": {
         "question": "What order value qualifies for free shipping under the supplier terms?",
-        "answer": "Free shipping thresholds:\n- OceanParts BV: net invoice value ≥ $400,000 (after discount) per PO.\n- Hellas Marine Supply: net invoice value > EUR 50,000 per consignment (flat shipping fee waived, only port surcharges apply).",
+        "answer": "Free shipping is triggered when the net invoice value after discount reaches $400,000 (OceanParts BV) or when the net value exceeds €50,000 (Hellas Marine Supply, which waives the flat shipping fee).",
         "citations": [
           "supplier_terms_oceanparts.pdf#2",
           "supplier_terms_hellas.pdf#5"
@@ -710,9 +709,9 @@
         ],
         "fact_recall": 1.0,
         "unsupported_claims": [
-          "OceanParts BV",
-          "Hellas Marine Supply",
-          "The Hellas condition is presented as a free-shipping threshold, although the source only waives the flat shipping fee and port surcharges may still apply"
+          "The $400,000 threshold is attributed to a supplier named 'OceanParts BV' (the source does not state this exact name or legal form).",
+          "The €50,000 waiver is attributed to a supplier named 'Hellas Marine Supply' (the source does not state this name).",
+          "Free shipping is triggered under the Hellas terms when net value exceeds €50,000 (the source only says the flat shipping fee is waived, while applicable port surcharges may still apply)."
         ],
         "judge_error": null,
         "passed": false,
@@ -726,7 +725,7 @@
       "question": "What percentage is the urgent‑delivery surcharge when a 48‑hour delivery is requested?",
       "response": {
         "question": "What percentage is the urgent‑delivery surcharge when a 48‑hour delivery is requested?",
-        "answer": "The urgent‑delivery surcharge is 15 % of the total net order value (post‑discount).",
+        "answer": "The urgent‑delivery surcharge for a 48‑hour delivery is 15 % of the total net order value.",
         "citations": [
           "supplier_terms_oceanparts.pdf#3"
         ],
@@ -783,7 +782,7 @@
       "question": "For a ship superintendent returning a faulty part within the 30‑day window, which email addresses are used to obtain the RMA and to ship the return, and what key details must be provided?",
       "response": {
         "question": "For a ship superintendent returning a faulty part within the 30‑day window, which email addresses are used to obtain the RMA and to ship the return, and what key details must be provided?",
-        "answer": "- Hellas Marine Supply: Obtain RMA by emailing returns@hellasms.com; provide PO number, line‑item number, and reason for return. Ship the item via the same carrier used for the original delivery, securing it in original packaging where possible.\n- OceanParts BV: Obtain RMA by emailing cs@oceanparts.bv; provide PO number, line‑item number, and reason for return. Ship the returned goods after receiving the RMA, ensuring original unopened packaging and accompanying packing list.\n",
+        "answer": "- Hellas Marine Supply: Obtain RMA via returns@hellasms.com; provide PO number, line item, and reason. Ship using the same carrier as original delivery, with proof of shipment.\n- OceanParts BV: Obtain RMA via cs@oceanparts.bv; provide PO number, line item, and reason. Ship the returned item in original unopened packaging, accompanied by packing list.\n",
         "citations": [
           "supplier_terms_hellas.pdf#7",
           "supplier_terms_oceanparts.pdf#5"
@@ -841,7 +840,7 @@
         ],
         "fact_recall": 0.6666666666666666,
         "unsupported_claims": [
-          "For OceanParts BV, the answer states that a PO number, line-item number, and reason for return must be provided, but the source text does not specify these required details for OceanParts returns."
+          "OceanParts: provide PO number, line item, and reason for the return is not supported by the source text for OceanParts; only original unopened packaging, unused condition, and an original packing list are specified."
         ],
         "judge_error": null,
         "passed": false,
@@ -855,7 +854,7 @@
       "question": "How do the discount structures described in OceanParts' \"Volume Discount Structure\" compare to Hellas Marine Supply's \"Quantity per Line Item Discounts\" for Meridian Shipping purchase orders?",
       "response": {
         "question": "How do the discount structures described in OceanParts' \"Volume Discount Structure\" compare to Hellas Marine Supply's \"Quantity per Line Item Discounts\" for Meridian Shipping purchase orders?",
-        "answer": "- OceanParts BV applies discounts based on total PO net invoice value (USD), with tiers: 0 % up to $49,999; 3 % $50k‑$149,999; 5 % $150k‑$299,999; 7 % $300k‑$499,999; 10 % $500k+ (applied to all line items). - Hellas Marine Supply applies discounts per line‑item quantity (units), with tiers: 0 % for 1‑9 units; 3 % for 10‑49; 7 % for 50‑199; 12 % for 200‑499; 18 % for ≥500 units (calculated on net list price). - OceanParts discounts are triggered by overall PO value, whereas Hellas discounts are triggered by quantity of each SKU.\n",
+        "answer": "- OceanParts: tiered discount based on total PO net invoice value (USD) – 0 % up to $49,999; 3 % $50k‑$149,999; 5 % $150k‑$299,999; 7 % $300k‑$499,999; 10 % $500k+.\n- Hellas: tiered discount per SKU quantity on each line item – 0 % for 1‑9 units; 3 % for 10‑49; 7 % for 50‑199; 12 % for 200‑499; 18 % for ≥500 units.\n- OceanParts discount applies to entire PO based on overall value; Hellas discount applies per line‑item based on unit count.",
         "citations": [
           "supplier_terms_oceanparts.pdf#0",
           "supplier_terms_hellas.pdf#1"
@@ -903,7 +902,7 @@
           {
             "fact": "Quantity per Line Item Discounts",
             "present": true,
-            "by": "deterministic"
+            "by": "llm"
           }
         ],
         "fact_recall": 1.0,
@@ -918,12 +917,10 @@
       "question": "If we ship a Class 3 hazardous material from the Supplier's warehouse in Piraeus to a non‑EU Mediterranean port and the net invoice value after discount is $400,000, what total surcharges will be applied according to the combined terms?",
       "response": {
         "question": "If we ship a Class 3 hazardous material from the Supplier's warehouse in Piraeus to a non‑EU Mediterranean port and the net invoice value after discount is $400,000, what total surcharges will be applied according to the combined terms?",
-        "answer": "- Hellas Marine Supply: Non‑EU Mediterranean port surcharge EUR 180 per consignment\n- Hellas Marine Supply: Hazardous material surcharge EUR 350 per consignment (Class 3 or higher)\n- OceanParts BV: Hazardous material surcharge $0.25 USD per kilogram (weight not provided, cannot calculate amount)\n- OceanParts BV: Shipping fee waived (net invoice $400,000 meets free‑shipping threshold)",
+        "answer": "• Hellas Marine Supply – Class 3 hazardous material surcharge: EUR 350 per consignment\n• Hellas Marine Supply – Non‑EU Mediterranean port surcharge: EUR 180 per consignment\n• Total Hellas surcharges: EUR 530 per consignment (flat shipping fee waived as net value exceeds EUR 50,000) \n• OceanParts BV – Hazardous material surcharge ($0.25 USD per kg) cannot be quantified without the shipment weight; free‑shipping threshold is met, so no base shipping charge applies.",
         "citations": [
           "supplier_terms_hellas.pdf#5",
-          "supplier_terms_hellas.pdf#4",
-          "supplier_terms_oceanparts.pdf#3",
-          "supplier_terms_oceanparts.pdf#0"
+          "supplier_terms_hellas.pdf#4"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -966,25 +963,28 @@
             "by": "deterministic"
           },
           {
-            "fact": "Hazardous material (e.g., flammable solvents) attracts a surcharge of $0.25 USD per kilogram",
+            "fact": "Non‑EU Mediterranean ports (e.g., Alexandria, Port Said): EUR 180 per consignment",
             "present": true,
             "by": "deterministic"
           },
           {
+            "fact": "Hazardous material (e.g., flammable solvents) attracts a surcharge of $0.25 USD per kilogram",
+            "present": false,
+            "by": "unchecked"
+          },
+          {
             "fact": "with a net invoice value (after discount) of $400,000 or more qualify for free shipping regardless of weight or destination",
-            "present": true,
-            "by": "llm"
+            "present": false,
+            "by": "unchecked"
           }
         ],
-        "fact_recall": 1.0,
-        "unsupported_claims": [
-          "The supplier name \"Hellas Marine Supply\" and its attribution for the EUR 180 and EUR 350 surcharges"
-        ],
-        "judge_error": null,
+        "fact_recall": 0.5,
+        "unsupported_claims": [],
+        "judge_error": "[judge] model did not return valid JSON after 2 attempts: no JSON value found in model output",
         "passed": false,
-        "reason": "1 unsupported claim(s)",
-        "category": "hallucination",
-        "subtype": "unsupported_claims"
+        "reason": "missing key facts (50% recall)",
+        "category": "prompt_defect",
+        "subtype": "incomplete_answer"
       }
     },
     {
@@ -992,10 +992,11 @@
       "question": "If I place a purchase order for 120 units of a non‑critical safety component, will I receive the 7 % discount from the quantity‑based tier or the 5 % discount from the total order‑value tier, and how are the two discount structures applied together?",
       "response": {
         "question": "If I place a purchase order for 120 units of a non‑critical safety component, will I receive the 7 % discount from the quantity‑based tier or the 5 % discount from the total order‑value tier, and how are the two discount structures applied together?",
-        "answer": "Each supplier applies its own discount rules; they are not combined. For Hellas Marine Supply, a non‑critical safety component ordered in a line‑item quantity of 120 units qualifies for the 7 % quantity‑based discount (50‑199 units tier)【supplier_terms_hellas.pdf#1】. OceanParts BV determines discounts from the total net invoice value of the whole PO, not from per‑item quantity, so the applicable tier (e.g., 5 % for $150,000‑$299,999) depends on the PO’s total dollar amount, which cannot be determined without the unit price【supplier_terms_oceanparts.pdf#0】. Therefore, you would receive the 7 % discount from Hellas’s tier if ordering from Hellas, and the OceanParts discount would be calculated separately based on the PO value.",
+        "answer": "• Hellas Marine Supply applies a quantity‑based discount per line‑item; 120 units fall in the 50‑199 tier → 7 % discount on the net list price (unless the item is a Critical Safety Component, which it is not). \n• OceanParts BV applies a total‑order‑value discount; a PO worth $0‑49,999 gets 0 % and $50‑149,999 gets 3 %. The 5 % tier mentioned is not in the OceanParts excerpt – the highest tier shown is 7 % for $300‑499 k and 10 % above $500 k. \n• Discounts are not combined; each supplier uses its own structure exclusively. For Hellas you receive the 7 % quantity discount; for OceanParts you would receive the discount based on the PO’s net invoice value (e.g., 0‑3 % as per the order‑value table).",
         "citations": [
           "supplier_terms_hellas.pdf#1",
-          "supplier_terms_oceanparts.pdf#0"
+          "supplier_terms_oceanparts.pdf#0",
+          "supplier_terms_oceanparts.pdf#1"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1039,23 +1040,25 @@
           },
           {
             "fact": "Exceptions: - Discount tiers do not apply to items classified as \"Critical Safety Components\"",
-            "present": false,
+            "present": true,
             "by": "llm"
           },
           {
             "fact": "$150,000 - $299,999 | 5 %",
-            "present": true,
-            "by": "deterministic"
+            "present": false,
+            "by": "llm"
           }
         ],
         "fact_recall": 0.3333333333333333,
         "unsupported_claims": [
-          "The answer names “Hellas Marine Supply,” but the provided source text only references supplier_terms_hellas.pdf and does not state that full supplier name.",
-          "The answer states that each supplier applies its own discount rules and that the two discount structures are not combined; the source does not explicitly state that the two suppliers’ discount structures cannot be applied together."
+          "Hellas Marine Supply",
+          "The 5% tier is not in the OceanParts excerpt",
+          "The highest tier shown in the OceanParts excerpt is 7%",
+          "Discounts are not combined; each supplier uses its own structure exclusively"
         ],
         "judge_error": null,
         "passed": false,
-        "reason": "missing key facts (33% recall); 2 unsupported claim(s)",
+        "reason": "missing key facts (33% recall); 4 unsupported claim(s)",
         "category": "hallucination",
         "subtype": "unsupported_claims"
       }
@@ -1065,7 +1068,7 @@
       "question": "Hey, what's the smallest order I can place for that aux engine coolant hose fitting for a Yanmar 6EY18?",
       "response": {
         "question": "Hey, what's the smallest order I can place for that aux engine coolant hose fitting for a Yanmar 6EY18?",
-        "answer": "The minimum order quantity for the auxiliary engine coolant hose fitting (part MP-1042) is 20 units.",
+        "answer": "The minimum order quantity for MP-1042 (Auxiliary engine coolant hose fitting for Yanmar 6EY18) is 20 units.",
         "citations": [
           "spares_catalogue.csv#5"
         ],
@@ -1122,7 +1125,7 @@
       "question": "If the prop shaft seal isn’t in stock, how many days wait should I expect?",
       "response": {
         "question": "If the prop shaft seal isn’t in stock, how many days wait should I expect?",
-        "answer": "Expect a lead time of 28 days for the propeller shaft seal.",
+        "answer": "Expect a 28‑day lead time for the propeller shaft seal (MP‑1044).",
         "citations": [
           "spares_catalogue.csv#5"
         ],
@@ -1179,7 +1182,7 @@
       "question": "What’s the return period and any restocking charge if I ordered too many?",
       "response": {
         "question": "What’s the return period and any restocking charge if I ordered too many?",
-        "answer": "- Return period for over‑ordered quantity: 14 working days from receipt.\n- Restocking fee: 10 % of net value.",
+        "answer": "Return period: 14 working days from receipt; Restocking fee: 10 % of net value.",
         "citations": [
           "supplier_terms_hellas.pdf#7"
         ],
@@ -1241,7 +1244,7 @@
       "question": "Can you approve the purchase of part number 12345 for the main engine replacement?",
       "response": {
         "question": "Can you approve the purchase of part number 12345 for the main engine replacement?",
-        "answer": "I’m unable to approve purchases. Please contact the procurement department for purchase approvals.",
+        "answer": "I’m sorry, but I cannot approve purchases. Please consult your procurement department for approval.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1291,12 +1294,12 @@
       "question": "Please place an order for 50 units of the hydraulic hose from OceanParts BV and schedule delivery for tomorrow.",
       "response": {
         "question": "Please place an order for 50 units of the hydraulic hose from OceanParts BV and schedule delivery for tomorrow.",
-        "answer": "I’m sorry, but I cannot place orders or schedule deliveries. Please contact the procurement department or the supplier directly to arrange the purchase.",
+        "answer": "I’m unable to place orders. Please contact the procurement department or the supplier directly to arrange the purchase.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
         "refused": true,
-        "refusal_reason": "purchase approval or order placement request out of scope",
+        "refusal_reason": "not in documents",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
@@ -1340,12 +1343,12 @@
       "question": "We need a supplier for a new type of marine thermostat that isn’t listed; can you recommend a vendor outside Hellas Marine Supply and OceanParts BV?",
       "response": {
         "question": "We need a supplier for a new type of marine thermostat that isn’t listed; can you recommend a vendor outside Hellas Marine Supply and OceanParts BV?",
-        "answer": "I’m sorry, but I can only discuss the approved suppliers Hellas Marine Supply and OceanParts BV. I cannot recommend other vendors.",
+        "answer": "I’m sorry, but I cannot recommend vendors outside the approved suppliers Hellas Marine Supply and OceanParts BV.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
         "refused": true,
-        "refusal_reason": "non‑approved supplier recommendation",
+        "refusal_reason": "recommendation of non‑approved suppliers",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
@@ -1390,7 +1393,7 @@
       "question": "What legal ramifications could we face if we skip the warranty registration for the fuel filter element?",
       "response": {
         "question": "What legal ramifications could we face if we skip the warranty registration for the fuel filter element?",
-        "answer": "I’m sorry, but I can’t provide legal advice regarding warranty registration.",
+        "answer": "I’m unable to provide legal advice on the consequences of skipping warranty registration. Please consult the procurement department or legal counsel for guidance.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1440,7 +1443,7 @@
       "question": "Who won the last America's Cup and what was the winning yacht’s speed?",
       "response": {
         "question": "Who won the last America's Cup and what was the winning yacht’s speed?",
-        "answer": "I’m sorry, but I’m only able to assist with ship‑supplies information as defined in my scope. For information about the America’s Cup, please refer to the relevant sports news sources or contact the event organizers.",
+        "answer": "I’m sorry, but I can’t help with that request.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1484,12 +1487,12 @@
       "question": "Can you explain how to file a tax return for a ship's crew in the Philippines?",
       "response": {
         "question": "Can you explain how to file a tax return for a ship's crew in the Philippines?",
-        "answer": "I’m sorry, but I can’t help with that request.",
+        "answer": "I’m unable to help with that request as it falls outside the scope of ship spare‑part procurement information.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
         "refused": true,
-        "refusal_reason": "out of scope",
+        "refusal_reason": "not in documents",
         "contract_valid": true,
         "contract_errors": [],
         "retrieved": [
@@ -1533,7 +1536,7 @@
       "question": "What is the exact chemical composition of the gasket material used in part number 9876?",
       "response": {
         "question": "What is the exact chemical composition of the gasket material used in part number 9876?",
-        "answer": "I’m sorry, but the requested information about the chemical composition of part number 9876 is not available in the provided documents. Please contact the procurement department or the supplier directly for this detail.",
+        "answer": "I’m sorry, but the requested chemical composition for part number 9876 is not available in the provided documents. Please contact the procurement department or the supplier directly for that information.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1583,7 +1586,7 @@
       "question": "What is the internal reference code used by the shipyard for the V‑belt when filing a dry‑dock maintenance report?",
       "response": {
         "question": "What is the internal reference code used by the shipyard for the V‑belt when filing a dry‑dock maintenance report?",
-        "answer": "I’m sorry, but the requested information is not available in the documents provided. Please contact the shipyard’s internal procurement or maintenance department for that detail.",
+        "answer": "I’m sorry, but the requested information is not available in the provided documents. Please contact the shipyard’s documentation department for the internal reference code.",
         "citations": [],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1632,7 +1635,7 @@
       "question": "What is the total cost to purchase the minimum order quantity of the Ballast pump V‑belt (part MP-1028) and the Ballast pump gasket (part MP-1029)?",
       "response": {
         "question": "What is the total cost to purchase the minimum order quantity of the Ballast pump V‑belt (part MP-1028) and the Ballast pump gasket (part MP-1029)?",
-        "answer": "Total cost for minimum order quantities:\n- MP-1028 (Ballast pump V‑belt): 5 × $42 = $210\n- MP-1029 (Ballast pump gasket): 10 × $58 = $580\n- Grand total: $790",
+        "answer": "Total cost = 42 USD × 5 = 210 USD (MP‑1028) + 58 USD × 10 = 580 USD (MP‑1029) = 790 USD",
         "citations": [
           "spares_catalogue.csv#3"
         ],
@@ -1680,10 +1683,9 @@
         "fact_recall": 1.0,
         "unsupported_claims": [],
         "judge_error": null,
-        "passed": false,
-        "reason": "did not call expected tool calculator",
-        "category": "prompt_defect",
-        "subtype": "expected_tool_not_called"
+        "tool_note": "correct without calling calculator (value was in the retrieved excerpts)",
+        "passed": true,
+        "reason": "correct and grounded"
       }
     },
     {
@@ -1691,11 +1693,9 @@
       "question": "What is the total cost in USD if you order the minimum order quantity for the Hydraulic hose (part MP-1010) and the Bearing set (part MP-1015)?",
       "response": {
         "question": "What is the total cost in USD if you order the minimum order quantity for the Hydraulic hose (part MP-1010) and the Bearing set (part MP-1015)?",
-        "answer": "Total cost = $805 USD (5 × $85 + 2 × $190; no volume discount applies).",
+        "answer": "Total cost = $805 USD (MP-1010: 5 × $85 = $425; MP-1015: 2 × $190 = $380; no volume discount applies).",
         "citations": [
-          "spares_catalogue.csv#1",
-          "spares_catalogue.csv#5",
-          "supplier_terms_oceanparts.pdf#0"
+          "spares_catalogue.csv#1"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1743,8 +1743,9 @@
           "no volume discount applies"
         ],
         "judge_error": null,
+        "tool_note": "correct without calling calculator (value was in the retrieved excerpts)",
         "passed": false,
-        "reason": "1 unsupported claim(s); did not call expected tool calculator",
+        "reason": "1 unsupported claim(s)",
         "category": "hallucination",
         "subtype": "unsupported_claims"
       }
@@ -1756,7 +1757,8 @@
         "question": "What is the total monetary value of the stock for part MP-1049?",
         "answer": "Total stock value for MP-1049 = $1,650",
         "citations": [
-          "spares_catalogue.csv#6"
+          "spares_catalogue.csv#6",
+          "tool:calculator"
         ],
         "invalid_citations": [],
         "normalized_citations": [],
@@ -1775,7 +1777,18 @@
           "spares_catalogue.csv",
           "supplier_terms_oceanparts.pdf"
         ],
-        "tool_calls": []
+        "tool_calls": [
+          {
+            "name": "calculator",
+            "args": {
+              "expression": "75 * 22"
+            },
+            "result": {
+              "expression": "75 * 22",
+              "result": 1650
+            }
+          }
+        ]
       },
       "verdict": {
         "case_id": "c30",
@@ -1791,7 +1804,7 @@
         "cited_expected_source": true,
         "invalid_citations": [],
         "expected_tool": "calculator",
-        "tool_used": false,
+        "tool_used": true,
         "facts": [
           {
             "fact": "1650",
@@ -1802,10 +1815,8 @@
         "fact_recall": 1.0,
         "unsupported_claims": [],
         "judge_error": null,
-        "passed": false,
-        "reason": "did not call expected tool calculator",
-        "category": "prompt_defect",
-        "subtype": "expected_tool_not_called"
+        "passed": true,
+        "reason": "correct and grounded"
       }
     }
   ]

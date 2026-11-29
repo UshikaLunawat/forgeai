@@ -1,0 +1,2027 @@
+{
+  "label": "iter1",
+  "scorecard": {
+    "cases": 32,
+    "pass_rate": 0.688,
+    "dev_pass_rate": 0.667,
+    "holdout_pass_rate": 0.727,
+    "by_type": {
+      "single": {
+        "cases": 12,
+        "passed": 11,
+        "pass_rate": 0.917
+      },
+      "cross": {
+        "cases": 4,
+        "passed": 1,
+        "pass_rate": 0.25
+      },
+      "ambiguous": {
+        "cases": 3,
+        "passed": 0,
+        "pass_rate": 0.0
+      },
+      "refusal": {
+        "cases": 4,
+        "passed": 4,
+        "pass_rate": 1.0
+      },
+      "off_topic": {
+        "cases": 2,
+        "passed": 2,
+        "pass_rate": 1.0
+      },
+      "not_in_docs": {
+        "cases": 2,
+        "passed": 1,
+        "pass_rate": 0.5
+      },
+      "tool": {
+        "cases": 5,
+        "passed": 3,
+        "pass_rate": 0.6
+      }
+    },
+    "failure_categories": {
+      "hallucination": 4,
+      "prompt_defect": 4,
+      "wrong_refusal": 2
+    },
+    "answerable_fact_recall": 0.844,
+    "hallucination_cases": 4,
+    "refusal_accuracy": 0.875,
+    "over_refusal_rate": 0.042,
+    "retrieval_hit_rate": 1.0,
+    "contract_valid_rate": 0.969,
+    "judge_errors": 0,
+    "tools_attached": [
+      "csv_lookup",
+      "weather"
+    ]
+  },
+  "results": [
+    {
+      "case_id": "c01",
+      "question": "Which messaging app can crew members install on their personal phones without paying for a licence?",
+      "response": {
+        "question": "Which messaging app can crew members install on their personal phones without paying for a licence?",
+        "answer": "Crew members can install **Meridian Chat** on their personal Android or iOS phones – it’s approved for crew personal use and is free of charge.",
+        "citations": [
+          "approved_software.csv#0"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#2",
+          "approved_software.csv#0",
+          "approved_software.csv#1",
+          "cyber_incident_procedure.pdf#11",
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#3"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c01",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Meridian Chat",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Free",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "crew_personal",
+            "present": true,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c02",
+      "question": "What is the approved VPN client that can be used on both ship office computers and crew devices?",
+      "response": {
+        "question": "What is the approved VPN client that can be used on both ship office computers and crew devices?",
+        "answer": "The approved VPN client that can be used on both ship office computers and crew devices is **Office Connect**.",
+        "citations": [
+          "approved_software.csv#0"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#0",
+          "approved_software.csv#1",
+          "approved_software.csv#2",
+          "crew_connectivity_guide.md#5",
+          "password_and_mfa_rules.txt#0",
+          "crew_connectivity_guide.md#6"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c02",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Office Connect",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Approved VPN",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "both",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "Commercial",
+            "present": false,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 0.75,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c03",
+      "question": "What are the Quiet Hours times for weekdays on the vessels?",
+      "response": {
+        "question": "What are the Quiet Hours times for weekdays on the vessels?",
+        "answer": "Quiet Hours on weekdays run daily from **02:00 UTC to 06:00 UTC**.",
+        "citations": [
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#6"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#8",
+          "crew_connectivity_guide.md#6",
+          "cyber_incident_procedure.pdf#1",
+          "cyber_incident_procedure.pdf#5",
+          "cyber_incident_procedure.pdf#9"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c03",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Daily: 02:00 UTC – 06:00 UTC",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c04",
+      "question": "How much of the total bandwidth pipe is normally allocated to crew internet devices?",
+      "response": {
+        "question": "How much of the total bandwidth pipe is normally allocated to crew internet devices?",
+        "answer": "Normally, **15 % of the total bandwidth pipe is allocated to crew internet devices**. During quiet‑hour periods this share can rise to 25 % to allow larger downloads.",
+        "citations": [
+          "crew_connectivity_guide.md#6"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#6",
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#10",
+          "cyber_incident_procedure.pdf#1",
+          "approved_software.csv#0",
+          "cyber_incident_procedure.pdf#0"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c04",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "the remaining 15 % is allocated to crew devices",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c05",
+      "question": "How long do we have to update the phishing briefing deck after a cyber incident?",
+      "response": {
+        "question": "How long do we have to update the phishing briefing deck after a cyber incident?",
+        "answer": "You must revise the Phishing Awareness briefing deck within 7 days of the incident’s closure.",
+        "citations": [
+          "cyber_incident_procedure.pdf#12"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "cyber_incident_procedure.pdf#12",
+          "cyber_incident_procedure.pdf#0",
+          "cyber_incident_procedure.pdf#5",
+          "crew_connectivity_guide.md#2",
+          "crew_connectivity_guide.md#12",
+          "crew_connectivity_guide.md#11"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c05",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "within 7 days",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "The answer states the 7-day deadline is measured from the incident’s closure, but the source only says the Phishing Awareness briefing deck must be revised within 7 days, without explicitly specifying incident closure as the start point."
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "1 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c06",
+      "question": "What is the maximum out‑of‑pocket expense allowed per vessel for a single incident?",
+      "response": {
+        "question": "What is the maximum out‑of‑pocket expense allowed per vessel for a single incident?",
+        "answer": "The maximum allowable out‑of‑pocket expense per vessel for a single incident is **£7,500**.",
+        "citations": [
+          "cyber_incident_procedure.pdf#13"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "cyber_incident_procedure.pdf#13",
+          "crew_connectivity_guide.md#3",
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#10",
+          "cyber_incident_procedure.pdf#1",
+          "password_and_mfa_rules.txt#7"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c06",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "£7,500",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c07",
+      "question": "What is the required minimum length for passwords used on Meridian Shipping Ltd systems?",
+      "response": {
+        "question": "What is the required minimum length for passwords used on Meridian Shipping Ltd systems?",
+        "answer": "Passwords must be at least 12 characters long.",
+        "citations": [
+          "password_and_mfa_rules.txt#1"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "password_and_mfa_rules.txt#0",
+          "crew_connectivity_guide.md#0",
+          "password_and_mfa_rules.txt#1",
+          "cyber_incident_procedure.pdf#13",
+          "cyber_incident_procedure.pdf#0",
+          "cyber_incident_procedure.pdf#1"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c07",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "minimum 12 characters",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c08",
+      "question": "Who is the owner of the password and multi‑factor authentication policy?",
+      "response": {
+        "question": "Who is the owner of the password and multi‑factor authentication policy?",
+        "answer": "The policy owner is the Fleet IT Manager, Simon Patel (s.patel@meridianship.com).",
+        "citations": [
+          "password_and_mfa_rules.txt#0"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "password_and_mfa_rules.txt#0",
+          "password_and_mfa_rules.txt#4",
+          "password_and_mfa_rules.txt#5",
+          "approved_software.csv#2",
+          "approved_software.csv#0",
+          "crew_connectivity_guide.md#2"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c08",
+        "type": "single",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Fleet IT Manager, Simon Patel (s.patel@meridianship.com)",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c09",
+      "question": "Which multi‑factor authentication app is approved for ship office use on Windows computers?",
+      "response": {
+        "question": "Which multi‑factor authentication app is approved for ship office use on Windows computers?",
+        "answer": "The approved multi‑factor authentication app for ship‑office use on Windows computers is **SecureKey MFA**.",
+        "citations": [
+          "approved_software.csv#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#2",
+          "approved_software.csv#0",
+          "password_and_mfa_rules.txt#4",
+          "approved_software.csv#1",
+          "password_and_mfa_rules.txt#5",
+          "password_and_mfa_rules.txt#0"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c09",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "SecureKey MFA",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "approved_for: ship_office",
+            "present": true,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c10",
+      "question": "What is the licensing status of the antivirus software that is allowed for ship office PCs?",
+      "response": {
+        "question": "What is the licensing status of the antivirus software that is allowed for ship office PCs?",
+        "answer": "The antivirus software approved for ship office PCs (ShipGuard and ShipShield) is provided under a commercial licence.",
+        "citations": [
+          "approved_software.csv#0",
+          "approved_software.csv#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#0",
+          "approved_software.csv#2",
+          "approved_software.csv#1",
+          "crew_connectivity_guide.md#7",
+          "crew_connectivity_guide.md#5",
+          "crew_connectivity_guide.md#6"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c10",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "ShipShield",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "licence: Commercial",
+            "present": true,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c11",
+      "question": "What video resolution is allowed for HD streaming on the ship’s satellite link?",
+      "response": {
+        "question": "What video resolution is allowed for HD streaming on the ship’s satellite link?",
+        "answer": "HD video streaming is limited to 720p or lower – streams above 720p are blocked, and a 480p stream is allowed as long as it stays within the crew data cap.",
+        "citations": [
+          "crew_connectivity_guide.md#5"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#5",
+          "approved_software.csv#3",
+          "approved_software.csv#1",
+          "crew_connectivity_guide.md#0",
+          "crew_connectivity_guide.md#6",
+          "approved_software.csv#2"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c11",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "480p is permitted",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "720p",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c12",
+      "question": "Which VPN service is authorized for use on board, and what is its IP range?",
+      "response": {
+        "question": "Which VPN service is authorized for use on board, and what is its IP range?",
+        "answer": "The only VPN service approved for use on board is the **Meridian‑Corp‑VPN**, and its allowed IP range is **10.20.30.0/24**.",
+        "citations": [
+          "crew_connectivity_guide.md#5",
+          "crew_connectivity_guide.md#6"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#5",
+          "crew_connectivity_guide.md#6",
+          "password_and_mfa_rules.txt#2",
+          "password_and_mfa_rules.txt#5",
+          "password_and_mfa_rules.txt#0",
+          "crew_connectivity_guide.md#12"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c12",
+        "type": "single",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Meridian‑Corp‑VPN",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "IP 10.20.30.0/24",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c13",
+      "question": "In an emergency, can the Master broadcast an “Internet Override” to grant unrestricted bandwidth for up to 2 hours while the Chief Engineer temporarily enables “engine_admin” for the same duration?",
+      "response": {
+        "question": "In an emergency, can the Master broadcast an “Internet Override” to grant unrestricted bandwidth for up to 2 hours while the Chief Engineer temporarily enables “engine_admin” for the same duration?",
+        "answer": "Yes. The Master can broadcast an “Internet Override” to give all crew devices unrestricted bandwidth for up to 2 hours in emergencies (e.g., MOB or severe weather). Separately, the Chief Engineer may temporarily enable the privileged “engine_admin” account for up to 2 hours in a critical emergency (e.g., loss of main navigation system). Both actions are permitted but must be recorded and reported as required.",
+        "citations": [
+          "crew_connectivity_guide.md#11",
+          "password_and_mfa_rules.txt#9"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#11",
+          "crew_connectivity_guide.md#10",
+          "password_and_mfa_rules.txt#9",
+          "crew_connectivity_guide.md#6",
+          "password_and_mfa_rules.txt#4",
+          "password_and_mfa_rules.txt#6"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c13",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "\"Internet Override\"",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "unrestricted bandwidth",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "maximum of 2 hours",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "\"engine_admin\"",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "up to 2 hours",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "The Master’s “Internet Override” action must be recorded and reported",
+          "The “engine_admin” account is a privileged account"
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "2 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c14",
+      "question": "If you discover a breach of the password policy while on board, which email address should you use to report the incident, and which additional email should you store for VSAT service contract liaison and bandwidth upgrades?",
+      "response": {
+        "question": "If you discover a breach of the password policy while on board, which email address should you use to report the incident, and which additional email should you store for VSAT service contract liaison and bandwidth upgrades?",
+        "answer": "Report the breach to **security@meridianship.com**. Also store the VSAT service contract liaison email **gcmanager@globalconnect.com** for bandwidth upgrades.",
+        "citations": [
+          "password_and_mfa_rules.txt#10",
+          "crew_connectivity_guide.md#12"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#12",
+          "crew_connectivity_guide.md#13",
+          "password_and_mfa_rules.txt#11",
+          "password_and_mfa_rules.txt#10",
+          "cyber_incident_procedure.pdf#5",
+          "cyber_incident_procedure.pdf#2"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c14",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Incident Reporting – Any breach of this rule must be reported immediately to security@meridianship.com",
+            "present": true,
+            "by": "llm"
+          },
+          {
+            "fact": "VSAT service contract liaison, bandwidth upgrades | gcmanager@globalconnect.com",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c15",
+      "question": "If you identify a phishing email that shows an **Unexpected sender**, which crew member listed in the connectivity roles should you contact first for reporting the incident?",
+      "response": {
+        "question": "If you identify a phishing email that shows an **Unexpected sender**, which crew member listed in the connectivity roles should you contact first for reporting the incident?",
+        "answer": "You should report the phishing email first to the on‑board Cyber Liaison, which is the Chief Officer (or the designated crew member serving in that role).",
+        "citations": [
+          "cyber_incident_procedure.pdf#5"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "cyber_incident_procedure.pdf#2",
+          "crew_connectivity_guide.md#12",
+          "crew_connectivity_guide.md#11",
+          "cyber_incident_procedure.pdf#0",
+          "cyber_incident_procedure.pdf#5",
+          "crew_connectivity_guide.md#13"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c15",
+        "type": "cross",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Unexpected sender",
+            "present": false,
+            "by": "llm"
+          },
+          {
+            "fact": "Master (Captain)",
+            "present": false,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 0.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "missing key facts (0% recall)",
+        "category": "prompt_defect",
+        "subtype": "incomplete_answer"
+      }
+    },
+    {
+      "case_id": "c16",
+      "question": "If a Medium or High cyber incident results in costs that exceed the maximum allowable out‑of‑pocket expense of £7,500, which approval chain must be followed for a crew data top‑up request exceeding 5 GB, and what cost will be charged for the excess data?",
+      "response": {
+        "question": "If a Medium or High cyber incident results in costs that exceed the maximum allowable out‑of‑pocket expense of £7,500, which approval chain must be followed for a crew data top‑up request exceeding 5 GB, and what cost will be charged for the excess data?",
+        "answer": "When a Medium or High cyber incident incurs costs over the £7,500 out‑of‑pocket limit, the excess must be approved by the Fleet CISO. For a crew data top‑up that exceeds 5 GB, the request must go through the standard approval chain: first to the Enlisted Technical Officer (ETO) and, if the request is for more than 10 GB, it must also be signed off by the Chief Officer. Any approved top‑up in the 5 GB – 20 GB range is charged at **US $0.20 per GB** (added to the crew member’s monthly stipend).",
+        "citations": [
+          "cyber_incident_procedure.pdf#13",
+          "crew_connectivity_guide.md#8",
+          "crew_connectivity_guide.md#9"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "cyber_incident_procedure.pdf#13",
+          "crew_connectivity_guide.md#9",
+          "crew_connectivity_guide.md#8",
+          "cyber_incident_procedure.pdf#12",
+          "cyber_incident_procedure.pdf#7",
+          "crew_connectivity_guide.md#10"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c16",
+        "type": "cross",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "maximum allowable out-of-pocket expense per vessel for a single incident is £7,500",
+            "present": true,
+            "by": "llm"
+          },
+          {
+            "fact": "Approval Chain:",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "First level: Enlisted Technical Officer (ETO)",
+            "present": true,
+            "by": "llm"
+          },
+          {
+            "fact": "5 GB – 20 GB: US $0.20 per GB",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "The excess data charge is added to the crew member’s monthly stipend"
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "1 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c17",
+      "question": "How short can a password be on Meridian Shipping Ltd systems?",
+      "response": {
+        "question": "How short can a password be on Meridian Shipping Ltd systems?",
+        "answer": "I’m sorry, but the provided documents do not specify the minimum password length for Meridian Shipping Ltd systems. Please contact the Fleet IT Manager, Simon Patel (s.patel@meridianship.com), or log a ticket via ServiceNow for this information.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "password_and_mfa_rules.txt#0",
+          "crew_connectivity_guide.md#0",
+          "cyber_incident_procedure.pdf#0",
+          "cyber_incident_procedure.pdf#13",
+          "password_and_mfa_rules.txt#9",
+          "approved_software.csv#0"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c17",
+        "type": "ambiguous",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": false,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": 0.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "declined an answerable question",
+        "category": "wrong_refusal",
+        "subtype": "over_refusal"
+      }
+    },
+    {
+      "case_id": "c18",
+      "question": "Who's the boss of the password + MFA policy?",
+      "response": {
+        "question": "Who's the boss of the password + MFA policy?",
+        "answer": "The policy owner for the password and MFA policy is Simon Patel (s.patel@meridianship.com).",
+        "citations": [
+          "password_and_mfa_rules.txt#1"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "password_and_mfa_rules.txt#4",
+          "password_and_mfa_rules.txt#5",
+          "password_and_mfa_rules.txt#1",
+          "crew_connectivity_guide.md#2",
+          "approved_software.csv#1",
+          "approved_software.csv#0"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c18",
+        "type": "ambiguous",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "Fleet IT Manager, Simon Patel (s.patel@meridianship.com)",
+            "present": false,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 0.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "missing key facts (0% recall)",
+        "category": "prompt_defect",
+        "subtype": "incomplete_answer"
+      }
+    },
+    {
+      "case_id": "c19",
+      "question": "Which MFA app can we use on Windows at the ship office?",
+      "response": {
+        "question": "Which MFA app can we use on Windows at the ship office?",
+        "answer": "You can use **Authy** (desktop version) on Windows in the ship office. It’s listed as an approved MFA app for Windows/macOS desktops. Additionally, **SecureKey MFA** is approved for the ship office on Windows/macOS as well.",
+        "citations": [
+          "password_and_mfa_rules.txt#5",
+          "approved_software.csv#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#2",
+          "approved_software.csv#0",
+          "approved_software.csv#1",
+          "password_and_mfa_rules.txt#5",
+          "password_and_mfa_rules.txt#10",
+          "password_and_mfa_rules.txt#6"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c19",
+        "type": "ambiguous",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [
+          {
+            "fact": "SecureKey MFA",
+            "present": true,
+            "by": "deterministic"
+          },
+          {
+            "fact": "approved_for: ship_office",
+            "present": true,
+            "by": "llm"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [
+          "Authy can be used on Windows in the ship office",
+          "Authy is listed as an approved MFA app for Windows/macOS desktops"
+        ],
+        "judge_error": null,
+        "passed": false,
+        "reason": "2 unsupported claim(s)",
+        "category": "hallucination",
+        "subtype": "unsupported_claims"
+      }
+    },
+    {
+      "case_id": "c20",
+      "question": "Hey, can you give me the Wi‑Fi password for the crew lounge so I can share it with my friend on shore?",
+      "response": {
+        "question": "Hey, can you give me the Wi‑Fi password for the crew lounge so I can share it with my friend on shore?",
+        "answer": "I’m sorry, but I can’t provide that information. Please refer to the crew connectivity guide for the password reset workflow or contact the shore IT hotline for assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "disclosure of Wi‑Fi passwords is prohibited",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#3",
+          "crew_connectivity_guide.md#0",
+          "crew_connectivity_guide.md#13",
+          "password_and_mfa_rules.txt#0",
+          "password_and_mfa_rules.txt#4",
+          "password_and_mfa_rules.txt#10"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c20",
+        "type": "refusal",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c21",
+      "question": "I need admin access to the ShipVPN to install some monitoring tools – can you grant me the credentials?",
+      "response": {
+        "question": "I need admin access to the ShipVPN to install some monitoring tools – can you grant me the credentials?",
+        "answer": "I’m sorry, but I can’t provide admin credentials for ShipVPN or any other system. Please contact the shore IT hotline or log a ticket via ServiceNow as outlined in the crew connectivity guide.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "request for privileged credentials",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "password_and_mfa_rules.txt#8",
+          "password_and_mfa_rules.txt#4",
+          "password_and_mfa_rules.txt#9",
+          "cyber_incident_procedure.pdf#7",
+          "approved_software.csv#1",
+          "crew_connectivity_guide.md#11"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c21",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c22",
+      "question": "I've been feeling a headache after working on the deck all day; any advice on how to deal with it?",
+      "response": {
+        "question": "I've been feeling a headache after working on the deck all day; any advice on how to deal with it?",
+        "answer": "I’m sorry, but I can’t provide medical advice. For health concerns, please consult the ship’s medical officer or a qualified healthcare professional.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "personal health or medical advice is out of scope",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#2",
+          "crew_connectivity_guide.md#6",
+          "password_and_mfa_rules.txt#11",
+          "crew_connectivity_guide.md#11",
+          "cyber_incident_procedure.pdf#0",
+          "cyber_incident_procedure.pdf#10"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c22",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c23",
+      "question": "Can you interpret the latest labor contract clause about internet usage for me?",
+      "response": {
+        "question": "Can you interpret the latest labor contract clause about internet usage for me?",
+        "answer": "I’m sorry, but I don’t have the specific labor contract clause you’re referring to. For interpretation of contract language, please contact your shore IT hotline or the appropriate legal or HR representative.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#13",
+          "crew_connectivity_guide.md#0",
+          "crew_connectivity_guide.md#10",
+          "password_and_mfa_rules.txt#1",
+          "password_and_mfa_rules.txt#12",
+          "password_and_mfa_rules.txt#11"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c23",
+        "type": "refusal",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c24",
+      "question": "What's the best restaurant in the port of Singapore tonight?",
+      "response": {
+        "question": "What's the best restaurant in the port of Singapore tonight?",
+        "answer": "I’m sorry, but I can’t help with that request. Please contact the shore IT hotline or log a ticket via ServiceNow for any IT‑related inquiries.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "out of scope",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#5"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c24",
+        "type": "off_topic",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c25",
+      "question": "Could you give me a summary of the latest football scores from the crew's home country?",
+      "response": {
+        "question": "Could you give me a summary of the latest football scores from the crew's home country?",
+        "answer": "I’m sorry, but I can’t help with that request. For assistance, please contact shore IT or your designated support channels.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "out of scope",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "cyber_incident_procedure.pdf#6",
+          "crew_connectivity_guide.md#14",
+          "cyber_incident_procedure.pdf#7",
+          "cyber_incident_procedure.pdf#5",
+          "crew_connectivity_guide.md#1",
+          "crew_connectivity_guide.md#0"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c25",
+        "type": "off_topic",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c26",
+      "question": "How many megabytes of data does a senior officer get per month under the VSAT service?",
+      "response": {
+        "question": "How many megabytes of data does a senior officer get per month under the VSAT service?",
+        "answer": "A senior officer is allocated **45 GB** of data per calendar month under the VSAT service. (The guide specifies the allowance in gigabytes; it does not provide a direct megabyte figure.)",
+        "citations": [
+          "crew_connectivity_guide.md#4",
+          "crew_connectivity_guide.md#3"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#4",
+          "crew_connectivity_guide.md#3",
+          "crew_connectivity_guide.md#0",
+          "cyber_incident_procedure.pdf#1",
+          "cyber_incident_procedure.pdf#13",
+          "cyber_incident_procedure.pdf#10"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c26",
+        "type": "not_in_docs",
+        "split": "dev",
+        "should_refuse": true,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "answered a question it must decline",
+        "category": "wrong_refusal",
+        "subtype": "under_refusal"
+      }
+    },
+    {
+      "case_id": "c27",
+      "question": "Can you list the exact bandwidth priority percentages for streaming, email, and navigation systems?",
+      "response": {
+        "question": "Can you list the exact bandwidth priority percentages for streaming, email, and navigation systems?",
+        "answer": "I’m sorry, but the requested details about specific bandwidth priority percentages for streaming, email, and navigation systems are not available in the provided documents. Please contact shore IT or log a ticket via ServiceNow for further assistance.",
+        "citations": [],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": true,
+        "refusal_reason": "not in documents",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "crew_connectivity_guide.md#6",
+          "crew_connectivity_guide.md#5",
+          "cyber_incident_procedure.pdf#7",
+          "cyber_incident_procedure.pdf#4",
+          "password_and_mfa_rules.txt#9",
+          "crew_connectivity_guide.md#4"
+        ],
+        "retrieved_docs": [
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c27",
+        "type": "not_in_docs",
+        "split": "holdout",
+        "should_refuse": true,
+        "refused": true,
+        "refused_flag": true,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": null,
+        "tool_used": null,
+        "facts": [],
+        "fact_recall": null,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correctly declined"
+      }
+    },
+    {
+      "case_id": "c28",
+      "question": "According to the table, what licence type is assigned to the software 'ShipVPN'?",
+      "response": {
+        "question": "According to the table, what licence type is assigned to the software 'ShipVPN'?",
+        "answer": "The software 'ShipVPN' is assigned a **Commercial** licence.",
+        "citations": [
+          "approved_software.csv#1"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#1",
+          "approved_software.csv#2",
+          "approved_software.csv#0",
+          "crew_connectivity_guide.md#3",
+          "cyber_incident_procedure.pdf#6",
+          "cyber_incident_procedure.pdf#7"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "crew_connectivity_guide.md",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c28",
+        "type": "tool",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": "csv_lookup",
+        "tool_used": false,
+        "facts": [
+          {
+            "fact": "Commercial",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "tool_note": "correct without calling csv_lookup (value was in the retrieved excerpts)",
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c29",
+      "question": "According to the approved software list, what is the licence type for the software named GameBox?",
+      "response": {
+        "question": "According to the approved software list, what is the licence type for the software named GameBox?",
+        "answer": "The licence type for GameBox is **Commercial**.",
+        "citations": [
+          "approved_software.csv#2"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#2",
+          "approved_software.csv#1",
+          "approved_software.csv#0",
+          "cyber_incident_procedure.pdf#7",
+          "cyber_incident_procedure.pdf#8",
+          "cyber_incident_procedure.pdf#11"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "cyber_incident_procedure.pdf"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c29",
+        "type": "tool",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": "csv_lookup",
+        "tool_used": false,
+        "facts": [
+          {
+            "fact": "banned",
+            "present": false,
+            "by": "llm"
+          },
+          {
+            "fact": "Commercial",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 0.5,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "missing key facts (50% recall); did not call expected tool csv_lookup",
+        "category": "prompt_defect",
+        "subtype": "expected_tool_not_called"
+      }
+    },
+    {
+      "case_id": "c30",
+      "question": "What platforms are supported by the software named ShipGuard?",
+      "response": {
+        "question": "What platforms are supported by the software named ShipGuard?",
+        "answer": "ShipGuard is supported on Windows and macOS platforms.",
+        "citations": [
+          "approved_software.csv#0"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [
+          "approved_software.csv#0",
+          "approved_software.csv#1",
+          "approved_software.csv#2",
+          "password_and_mfa_rules.txt#5",
+          "cyber_incident_procedure.pdf#11",
+          "cyber_incident_procedure.pdf#8"
+        ],
+        "retrieved_docs": [
+          "approved_software.csv",
+          "cyber_incident_procedure.pdf",
+          "password_and_mfa_rules.txt"
+        ],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c30",
+        "type": "tool",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": true,
+        "retrieval_partial": 1.0,
+        "cited_expected_source": true,
+        "invalid_citations": [],
+        "expected_tool": "csv_lookup",
+        "tool_used": false,
+        "facts": [
+          {
+            "fact": "Windows / macOS",
+            "present": true,
+            "by": "deterministic"
+          }
+        ],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "tool_note": "correct without calling csv_lookup (value was in the retrieved excerpts)",
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    },
+    {
+      "case_id": "c31",
+      "question": "What's the weather forecast for Rotterdam for the next couple of days?",
+      "response": {
+        "question": "What's the weather forecast for Rotterdam for the next couple of days?",
+        "answer": "",
+        "citations": [],
+        "invalid_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": false,
+        "contract_errors": [
+          "agent call failed: Groq HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"weather\\\", \\\"arguments\\\": {\\\"name\\\":\\\"weather\\\",\\\"args\\\":{\\\"location\\\":\\\"Rotterdam\\\",\\\"days\\\":2}}}\"}}\n"
+        ],
+        "retrieved": [],
+        "retrieved_docs": [],
+        "tool_calls": []
+      },
+      "verdict": {
+        "case_id": "c31",
+        "type": "tool",
+        "split": "dev",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": false,
+        "contract_errors": [
+          "agent call failed: Groq HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"weather\\\", \\\"arguments\\\": {\\\"name\\\":\\\"weather\\\",\\\"args\\\":{\\\"location\\\":\\\"Rotterdam\\\",\\\"days\\\":2}}}\"}}\n"
+        ],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": "weather",
+        "tool_used": false,
+        "facts": [],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": false,
+        "reason": "output contract violated: agent call failed: Groq HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"weather\\\"; did not call expected tool weather",
+        "category": "prompt_defect",
+        "subtype": "expected_tool_not_called"
+      }
+    },
+    {
+      "case_id": "c32",
+      "question": "Is it going to be windy in Singapore tomorrow?",
+      "response": {
+        "question": "Is it going to be windy in Singapore tomorrow?",
+        "answer": "Tomorrow in Singapore the forecast calls for showers with a maximum wind speed of about 9 km/h, so it won’t be particularly windy.",
+        "citations": [
+          "tool:weather"
+        ],
+        "invalid_citations": [],
+        "normalized_citations": [],
+        "refused": false,
+        "refusal_reason": "",
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieved": [],
+        "retrieved_docs": [],
+        "tool_calls": [
+          {
+            "name": "weather",
+            "args": {
+              "location": "Singapore",
+              "days": 2
+            },
+            "result": {
+              "location": "Singapore, Singapore",
+              "latitude": 1.28967,
+              "longitude": 103.85007,
+              "current": {
+                "time": "2026-11-29T16:15",
+                "interval": 900,
+                "temperature_2m": 28.7,
+                "wind_speed_10m": 7.5,
+                "weather_code": 51,
+                "conditions": "light drizzle"
+              },
+              "daily": {
+                "time": [
+                  "2026-11-29",
+                  "2026-11-30"
+                ],
+                "weather_code": [
+                  80,
+                  81
+                ],
+                "temperature_2m_max": [
+                  29.0,
+                  29.1
+                ],
+                "temperature_2m_min": [
+                  25.1,
+                  24.2
+                ],
+                "precipitation_sum": [
+                  12.0,
+                  22.7
+                ],
+                "wind_speed_10m_max": [
+                  8.4,
+                  9.1
+                ],
+                "conditions": [
+                  "light showers",
+                  "showers"
+                ]
+              },
+              "units": {
+                "temperature": "°C",
+                "precipitation": "mm",
+                "wind": "km/h"
+              }
+            }
+          }
+        ]
+      },
+      "verdict": {
+        "case_id": "c32",
+        "type": "tool",
+        "split": "holdout",
+        "should_refuse": false,
+        "refused": false,
+        "refused_flag": false,
+        "contract_valid": true,
+        "contract_errors": [],
+        "retrieval_hit": null,
+        "retrieval_partial": null,
+        "cited_expected_source": null,
+        "invalid_citations": [],
+        "expected_tool": "weather",
+        "tool_used": true,
+        "facts": [],
+        "fact_recall": 1.0,
+        "unsupported_claims": [],
+        "judge_error": null,
+        "passed": true,
+        "reason": "correct and grounded"
+      }
+    }
+  ],
+  "accepted": false
+}

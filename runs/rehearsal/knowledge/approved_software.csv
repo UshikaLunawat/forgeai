@@ -1,0 +1,27 @@
+software,category,platform,approved_for,licence,notes
+Meridian Chat,Messaging,Android / iOS,crew_personal,Free,Encrypted messaging for crew personal use
+Office Connect,VPN Client,Windows / macOS / Android / iOS,both,Commercial,Approved VPN for ship office and crew devices
+SecurePass,Password Manager,Windows / macOS / Android / iOS,both,Commercial,Enterprise password vault for all ship systems
+Meridian Office Suite,Office Suite,Windows / macOS,ship_office,Commercial,Standard office productivity for ship office PCs
+PDFPro,PDF Reader,Windows / macOS / Android / iOS,both,Free,Allows PDF viewing and annotation on all devices
+ShipGuard,Antivirus,Windows / macOS,ship_office,Commercial,Real‑time protection for ship office computers
+Authenticator MFA,Multi‑Factor Auth,Android / iOS,crew_personal / ship_office,Free,One‑time password generator for all logins
+SeaGames,Games,Android / iOS,banned,Free,Prohibited recreational gaming on ship network
+StreamFlix,Streaming,Android / iOS,banned,Free,Prohibited video streaming on crew devices
+Meridian Chat Desktop,Messaging,Windows / macOS,ship_office,Free,Approved for ship office communications only
+CrewMail,Email Client,Android / iOS / Windows,crew_personal,Free,Standard email client for crew personal use
+ShipVPN,VPN Client,Windows / macOS,banned,Commercial,Unauthorized VPN not approved by IT
+PasswordSafe,Password Manager,Windows / macOS,banned,Free,Unapproved password storage application
+Office Lite,Office Suite,Android / iOS,crew_personal,Free,Limited office functions for crew personal tablets
+PDFReader Pro,PDF Reader,Windows / macOS,banned,Commercial,Unlicensed PDF tool prohibited on ship PCs
+AVDefender,Antivirus,Windows / macOS,banned,Free,Unapproved antivirus software blocked by policy
+SecureKey MFA,Multi‑Factor Auth,Windows / macOS,ship_office,Free,Enterprise MFA app for ship office logins
+GameBox,Games,Windows / macOS,banned,Commercial,Prohibited gaming platform on ship computers
+MediaStream,Streaming,Windows / macOS,banned,Free,Streaming service blocked on ship network
+Meridian Chat Mobile,Messaging,Android / iOS,crew_personal,Free,Same as Meridian Chat for mobile devices
+Office 365,Office Suite,Windows / macOS / iOS / Android,ship_office,Commercial,Full Office 365 suite for ship office
+PDFX,PDF Reader,Android / iOS,crew_personal,Free,Lightweight PDF viewer for crew tablets
+ShipShield,Antivirus,Windows / macOS,ship_office,Commercial,Enterprise antivirus covering all ship PCs
+Authy MFA,Multi‑Factor Auth,Android / iOS,crew_personal,Free,Alternative MFA app approved for crew
+SteamPlay,Games,Windows / macOS,banned,Free,Prohibited gaming distribution platform
+YouTube,Streaming,Android / iOS / Windows / macOS,banned,Free,Streaming video service prohibited on all devices

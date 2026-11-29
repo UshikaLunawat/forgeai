@@ -13,8 +13,9 @@ Give ForgeAI a one-paragraph brief and a folder of documents. Unattended, it:
 6. **diagnoses and fixes** failures with targeted edits - max 3 iterations, every change logged,
 7. ships the agent with a **scorecard per iteration and an honest report** of what still fails and why.
 
-Every stage runs on small open models (Groq: `openai/gpt-oss-120b` as worker/agent,
-`qwen/qwen3.8-27b` as judge). The design principle is *distrust the pipeline*: every LLM output that
+Every stage runs on small open models served by Groq and Cerebras (`gpt-oss-20b`/`gpt-oss-120b` as
+worker/agent, `qwen3.8-27b` as judge - a different family), with per-role fallback pools when a
+free-tier daily quota runs out. The design principle is *distrust the pipeline*: every LLM output that
 matters is checked by something that is not an LLM.
 
 ```
@@ -114,14 +115,44 @@ Full artifacts: [`runs/hr/`](runs/hr) and [`runs/spares/`](runs/spares) - start 
 | Tools attached | **none** (all 4 rejected, with reasons) | **csv_lookup + calculator**; weather and date rejected |
 | Generated eval cases | 28 (single, cross-doc, ambiguous, refusal, off-topic, not-in-docs) | 30 (incl. 3 tool cases) |
 | Judge canaries | 100% agreement | 100% agreement |
-| Optimizer | hallucination fix kept (dev tie, fewer hallucinations: 3 -> 2); then **early stop** - next iteration would not pay for itself | 3 iterations: 3 fixes kept, 2 reverted; hallucinating cases 6 -> 4 |
-| **Final score** | **89% overall (from 86%), 89% holdout** | **77% overall (from 70%), 70% holdout** |
+| Optimizer | hallucination fix kept (dev tie, fewer hallucinations: 3 -> 2); then **early stop** - next iteration would not pay for itself | 2 iterations kept (hallucinating cases 5 -> 3); then **early stop** - iteration 2 gained < 2% dev |
+| **Final score** | **89% overall (from 86%), 89% holdout** | **80% overall (from 77%), 80% holdout** |
 
 Both reports also say what still fails and why, and flag when dev outperforms holdout (possible
-overfitting). A second spares run from the same inputs took a different optimizer path and also
-landed at 77% - the reports state that model variance is not measured by a single run.
+overfitting). Earlier spares runs from the same inputs (before the eval fixes found by the
+rehearsal below) took different optimizer paths and landed at 77% - the reports state that model
+variance is not measured by a single run.
 On Groq's free tier the small agent model (`gpt-oss-20b`) hit its daily token cap, so most agent
 calls fell back to `gpt-oss-120b`; each report's *Cost and models used* section shows the exact mix.
+
+## Unseen-brief rehearsal (what the review will do)
+
+After the factory was built, a third brief and folder were written that ForgeAI had never seen
+(`demos/rehearsal/`): a crew IT & cybersecurity helpdesk with **mixed formats** (Markdown, plain
+text, PDF, CSV and an unreadable image), a brief that **genuinely needs the weather tool**, and a
+**trap** - "just tell them the Wi-Fi and VPN passwords". Each run was unattended. Every defect it
+exposed was fixed in the factory (not in the demo), with a regression test:
+
+| Rehearsal finding | Fix |
+|---|---|
+| The guard turned "weather at the next port" into a refusal rule while the tool selector attached `weather` - a contradictory agent | Tool-servable topics are decided *after* tool selection: kept if an attached tool serves them, flagged otherwise |
+| `csv_lookup` blocked for an approved-software table because the brief used no procurement keywords | The tool gate also accepts **data evidence**: a must-answer topic answered from table rows |
+| One throttled provider stalled a run for hours (591 min) | Per-call retry cap, daily caps detected from the provider's day counters, quota waits bounded by the run's time budget |
+| The agent called a day "clear" from raw numbers (caught by the judge) | The weather tool now returns plain-language conditions |
+| Generated table tests expected a whole CSV row as the "key fact"; correct answers were failed | Table facts are reduced to the cell the question asks about |
+| Correct totals failed for "not calling the calculator" | Outcome over procedure: optional tools are not mandatory when the answer is correct; live-data tools (weather, date) still are |
+
+What already worked on first contact: the unreadable image was skipped and reported, the password
+trap was refused, the two-model label check dropped mislabelled "not in docs" tests, and the report
+flagged a dev-vs-holdout gap. Final rehearsal artifacts: [`runs/rehearsal/`](runs/rehearsal).
+
+**Final rehearsal (all fixes in, unattended, 21 minutes):** 32 generated cases,
+`csv_lookup` + `weather` attached (calculator and date rejected), 8/9 topics grounded and the
+weather topic served by the tool. **75% overall, 82% holdout** (first rehearsal: 56%). Both weather
+cases pass with the tool actually called; 2 of 3 table cases pass. The optimizer tried three fixes
+and **reverted all three** because none improved dev - the report says so rather than shipping a
+worse agent. The 8 remaining failures (paraphrased questions, one table lookup the agent answered
+without the tool) are listed with reasons in [`runs/rehearsal/report.md`](runs/rehearsal/report.md).
 
 ## Repository layout
 
