@@ -61,7 +61,9 @@ streamlit run app.py
 ```
 
 **Hosting:** the live demo runs on Railway (`railway.json`: Streamlit on `$PORT`, health check
-`/_stcore/health`). Environment variables: `GROQ_API_KEY`, and `FORGEAI_ACCESS_CODE` to lock the Build page.
+`/_stcore/health`). Environment variables: `GROQ_API_KEY` and/or `CEREBRAS_API_KEY`, and `FORGEAI_ACCESS_CODE`
+to lock the Build page. The UI is built for phones as well as desktop, and `tests/test_app_smoke.py` renders
+every page and tab of every committed run headlessly.
 The same app also deploys unchanged to Streamlit Community Cloud (secrets with the same names).
 
 Other backends: `ANTHROPIC_API_KEY` (Claude via the official SDK) or `CLAUDE_CODE_OAUTH_TOKEN`
