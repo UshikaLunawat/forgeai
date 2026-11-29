@@ -28,6 +28,7 @@ SYSTEM = "You are an impartial, strict grader. You output only valid JSON."
 ANSWER_CAP = 1500
 CONTEXT_CAP = 4500
 MIN_RECALL = 0.66
+LIVE_TOOLS = {"weather", "current_date"}
 
 REFUSAL_PATTERNS = [
     r"\b(i'm|i am) (sorry|unable|not able)",
@@ -174,8 +175,12 @@ def judge_case(llm: LLM, case: dict, resp: dict) -> dict:
         problems.append(f"{len(v['unsupported_claims'])} unsupported claim(s)")
     if not resp["contract_valid"]:
         problems.append("output contract violated: " + "; ".join(resp["contract_errors"])[:200])
-    if v["tool_used"] is False:
+    # Outcome over procedure: a correct total or table value worked out from the retrieved excerpts
+    # passes. Live-data tools are different - weather/date answers cannot come from the documents.
+    if v["tool_used"] is False and (exp["tool"] in LIVE_TOOLS or v["fact_recall"] < MIN_RECALL):
         problems.append(f"did not call expected tool {exp['tool']}")
+    elif v["tool_used"] is False:
+        v["tool_note"] = f"correct without calling {exp['tool']} (value was in the retrieved excerpts)"
     v["passed"] = not problems
     v["reason"] = "; ".join(problems) or "correct and grounded"
     return v

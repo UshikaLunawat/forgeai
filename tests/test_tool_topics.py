@@ -63,3 +63,11 @@ def test_csv_lookup_gate_accepts_table_evidence_without_keywords():
 def test_live_tool_cases_check_tool_use():
     cases = _live_tool_cases(["weather", "calculator"])
     assert cases and all(c["expected"]["tool"] == "weather" and c["expected"]["key_facts"] == [] for c in cases)
+
+
+def test_whole_table_rows_become_the_asked_cell():
+    from forgeai.evalgen import _cellify
+
+    row = "software: ShipVPN; category: VPN Client; platform: Windows / macOS; approved_for: banned; licence: Commercial"
+    assert _cellify([row], "What licence type is assigned to ShipVPN?") == ["Commercial"]
+    assert _cellify(["up to 5 days"], "how many days?") == ["up to 5 days"]

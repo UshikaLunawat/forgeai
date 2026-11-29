@@ -62,3 +62,12 @@ def test_tool_result_is_put_first_in_judge_context():
     case = {**CASE, "expected": {**CASE["expected"], "key_facts": [], "tool": "weather"}}
     judge_case(llm, case, resp)
     assert "[tool:weather]" in seen["prompt"] and seen["prompt"].index("[tool:weather]") < seen["prompt"].index("filler")
+
+
+def test_correct_answer_without_optional_tool_passes_but_live_tool_is_required():
+    llm = _llm({"facts": [], "unsupported_claims": []})
+    calc_case = {**CASE, "type": "tool", "expected": {**CASE["expected"], "key_facts": ["790"], "tool": "calculator"}}
+    v = judge_case(llm, calc_case, _resp("Total cost: 790 USD (5 x 42 + 10 x 58)."))
+    assert v["passed"] and "correct without calling calculator" in v["tool_note"]
+    weather_case = {**CASE, "type": "tool", "expected": {**CASE["expected"], "key_facts": [], "tool": "weather"}}
+    assert not judge_case(llm, weather_case, _resp("It will be sunny."))["passed"]

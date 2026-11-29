@@ -59,6 +59,26 @@ def _pick_chunks(chunks: list[Chunk], n: int, rng: random.Random, exclude: set[s
     return picked
 
 
+def _cellify(facts: list[str], question: str) -> list[str]:
+    """A table row copied whole ("software: X; licence: Commercial; ...") is a useless key fact - no
+    natural answer repeats a row. Keep only the cell(s) the question asks about: columns named in the
+    question, minus values the question already contains (the row key)."""
+    out: list[str] = []
+    q = normalize(question)
+    q_terms = set(tokenize(question))
+    for f in facts:
+        pairs = [p.split(":", 1) for p in str(f).split(";") if ":" in p]
+        if len(pairs) < 2:
+            out.append(f)
+            continue
+        cells = [(c.strip(), v.strip()) for c, v in pairs if v.strip()]
+        asked = [v for c, v in cells if set(tokenize(c.replace("_", " "))) & q_terms and normalize(v) not in q]
+        if not asked:
+            asked = [v for c, v in cells if normalize(v) not in q][:1]
+        out.extend(asked)
+    return list(dict.fromkeys(out))
+
+
 def _verified_facts(facts: list[str], *texts: str) -> list[str]:
     out = []
     for f in facts or []:
@@ -79,7 +99,7 @@ def _single_cases(llm: LLM, chunk: Chunk, audience: str, n: int = 2, avoid: list
     )
     cases = []
     for c in out.get("cases", [])[:n]:
-        facts = _verified_facts(c.get("key_facts", []), chunk.text)
+        facts = _cellify(_verified_facts(c.get("key_facts", []), chunk.text), c.get("question", ""))
         if not facts or not c.get("question"):
             continue
         cases.append(
@@ -263,7 +283,7 @@ def _tool_cases(llm: LLM, tools: list[str], chunks: list[Chunk], docs: list[Docu
                     continue
                 facts = [_fmt_number(value)]
             else:
-                facts = _verified_facts(c.get("key_facts", []), chunk.text)
+                facts = _cellify(_verified_facts(c.get("key_facts", []), chunk.text), c.get("question", ""))
                 if not facts:
                     continue
             cases.append(
